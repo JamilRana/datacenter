@@ -6,6 +6,7 @@ import prisma from "@/lib/prisma";
 import { authOptions } from "@/lib/authOptions";
 import { Prisma, RequestStatus, RequestType, ApprovalEntityType, Environment } from "@prisma/client";
 import { generateApprovals } from "./approval-actions";
+import { NotificationService } from "@/lib/services/notification.service";
 import { revalidatePath } from "next/cache";
 
 // Get list of decommission requests (for dashboard)
@@ -283,7 +284,7 @@ export async function submitDecommissionRequest(requestId: string) {
       data: { status: RequestStatus.PENDING_L1, submittedAt: new Date() },
     });
 
-    await generateApprovals(tx, requestId, ApprovalEntityType.REQUEST, RequestType.DECOMMISSION);
+    await generateApprovals(tx, requestId, ApprovalEntityType.REQUEST, RequestType.DECOMMISSION, true);
 
     await tx.auditLog.create({
       data: {
@@ -300,6 +301,16 @@ export async function submitDecommissionRequest(requestId: string) {
 
     return res;
   }, { timeout: 15000 });
+
+  NotificationService.notifyApprovers(
+    requestId,
+    updated.systemName,
+    1,
+    ApprovalEntityType.REQUEST
+  ).catch((err) => {
+    console.error("[Decommission] Failed to notify Level 1 approvers:", err);
+  });
+
   return updated;
 }
 

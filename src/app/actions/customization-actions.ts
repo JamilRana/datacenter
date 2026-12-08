@@ -13,6 +13,7 @@ import {
   Prisma
 } from "@prisma/client";
 import { generateApprovals } from "./approval-actions";
+import { NotificationService } from "@/lib/services/notification.service";
 import { isAdmin } from "@/lib/utils";
 import { Environment, VmStatus, CustomizationStatus as CustomizationStatusEnum } from "@/types/enums";
 import { SerializedVmInstance } from "@/types/vm";
@@ -363,6 +364,9 @@ export async function updateCustomizationRequest(
   if (!session?.user) throw new Error("Unauthorized");
 
 
+  // Validate ownership and DRAFT status
+  await validateOwnership(id, session.user.id, true);
+
   // Validate input
   const parsed = customizationUpdateSchema.parse(Object.fromEntries(formData));
 
@@ -400,6 +404,7 @@ export async function updateCustomizationRequest(
   );
 
   revalidatePath("/requests");
+  revalidatePath("/requests/customize");
   revalidatePath(`/requests/customize/edit/${id}`);
 
   return updated;
@@ -448,12 +453,13 @@ export async function submitCustomizationRequest(id: string) {
       },
     });
 
-    // Generate approvals
+    // Generate approvals (skip notification inside tx so SMTP does not block/timeout the DB transaction)
     await generateApprovals(
       tx,
       id,
       ApprovalEntityType.CUSTOMIZATION,
-      RequestType.CUSTOMIZED
+      RequestType.CUSTOMIZED,
+      true
     );
 
     // Create audit log
@@ -468,6 +474,16 @@ export async function submitCustomizationRequest(id: string) {
 
     return updated;
   }, { timeout: 15000 });
+
+  // Notify Level 1 approvers after transaction commits without blocking the response on SMTP
+  NotificationService.notifyApprovers(
+    id,
+    "Customization Request",
+    1,
+    ApprovalEntityType.CUSTOMIZATION
+  ).catch((err) => {
+    console.error("[Customization] Failed to notify Level 1 approvers:", err);
+  });
 
   revalidatePath("/requests");
   revalidatePath(`/requests/customize`);

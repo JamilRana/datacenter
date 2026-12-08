@@ -511,7 +511,7 @@ function EditModeContent({
           disabled={isSubmitting || !selectedVmId || formData.purpose.trim().length < 10}
         >
           <Save className="h-4 w-4 mr-2" />
-          {isCreateMode ? "Save Draft" : "Update Draft"}
+          {isSubmitting ? "Saving..." : isCreateMode ? "Save Draft" : "Update Draft"}
         </Button>
         <Button
           type="button"
@@ -519,7 +519,7 @@ function EditModeContent({
           disabled={isSubmitting || !selectedVmId || formData.purpose.trim().length < 10}
         >
           <Send className="h-4 w-4 mr-2" />
-          {isCreateMode ? "Submit Request" : "Submit for Approval"}
+          {isSubmitting ? "Submitting..." : isCreateMode ? "Submit Request" : "Submit for Approval"}
         </Button>
       </div>
     </div>

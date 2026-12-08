@@ -15,6 +15,7 @@ import {
 import { VmStatus as FrontendVmStatus,
   Environment as FrontendEnvironment } from "@/types/enums";
 import { generateApprovals } from "./approval-actions";
+import { NotificationService } from "@/lib/services/notification.service";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/authOptions";
 import { SerializedVmInstance, SerializedVmInstanceDetail } from "@/types/vm";
@@ -750,7 +751,7 @@ const requesterId = session.user.id;
       },
     });
 
-    await generateApprovals(tx, created.id, ApprovalEntityType.REQUEST, RequestType.RENEWAL);
+    await generateApprovals(tx, created.id, ApprovalEntityType.REQUEST, RequestType.RENEWAL, true);
 
     await tx.auditLog.create({
       data: {
@@ -764,6 +765,15 @@ const requesterId = session.user.id;
 
     return created;
   }, { timeout: 15000 });
+
+  NotificationService.notifyApprovers(
+    renewalRequest.id,
+    renewalRequest.systemName,
+    1,
+    ApprovalEntityType.REQUEST
+  ).catch((err) => {
+    console.error("[Renewal] Failed to notify Level 1 approvers:", err);
+  });
 
   revalidatePath("/requests");
   return renewalRequest;
