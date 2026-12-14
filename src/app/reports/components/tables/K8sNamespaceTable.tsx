@@ -126,7 +126,7 @@ export function K8sNamespaceTable({
                 </Badge>
               ))
             ) : (
-              <span className="text-xs text-slate-400">None</span>
+              <span className="text-xs text-slate-600">None</span>
             )}
           </div>
         );
@@ -137,7 +137,7 @@ export function K8sNamespaceTable({
       header: "Node Groups",
       cell: info => {
         const nodeGroups = info.row.original.nodeGroups || [];
-        if (nodeGroups.length === 0) return <span className="text-xs text-slate-400">Default Spec</span>;
+        if (nodeGroups.length === 0) return <span className="text-xs text-slate-600">Default Spec</span>;
         return (
           <div className="flex flex-col gap-1 max-w-[200px]">
             {nodeGroups.map((ng, i) => (
@@ -155,7 +155,7 @@ export function K8sNamespaceTable({
       header: "Subdomains",
       cell: info => {
         const subdomains = info.row.original.subdomainsByStatus || [];
-        if (subdomains.length === 0) return <span className="text-xs text-slate-400">None</span>;
+        if (subdomains.length === 0) return <span className="text-xs text-slate-600">None</span>;
         return (
           <div className="flex flex-wrap gap-1 max-w-[150px]">
             {subdomains.map((s, idx) => (
@@ -181,7 +181,7 @@ export function K8sNamespaceTable({
       cell: info => (
         <div className="flex flex-col">
           <span className="font-medium text-slate-800 text-xs">{info.getValue() as string}</span>
-          <span className="text-[10px] text-slate-400">{info.row.original.owner}</span>
+          <span className="text-[10px] text-slate-600">{info.row.original.owner}</span>
         </div>
       )
     },
@@ -283,7 +283,7 @@ export function K8sNamespaceTable({
         {/* Search and Export Bar */}
         <div className="p-4 border-b border-slate-100 bg-slate-50/50 flex flex-col md:flex-row justify-between items-center gap-3">
           <div className="relative flex-1 w-full max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600" size={16} />
             <Input 
               placeholder="Search by namespace, supervisor IP, cluster, or requester..." 
               className="pl-9 h-9 border-slate-200 focus-visible:ring-2 focus-visible:ring-indigo-500 shadow-sm bg-white"

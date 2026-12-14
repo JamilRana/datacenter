@@ -42,7 +42,7 @@ export function DcopsWidgets({ data }: DcopsWidgetsProps) {
           <Card className="h-full transition-all duration-200 hover:-translate-y-1 hover:shadow-md border-l-4 border-l-teal-500 bg-white dark:bg-slate-900 cursor-pointer">
             <CardContent className="p-5 flex items-center justify-between">
               <div className="space-y-1">
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Pending Provisioning</p>
+                <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">Pending Provisioning</p>
                 <p className="text-2xl font-black text-slate-900 dark:text-slate-100 group-hover:text-teal-600 transition-colors">
                   {kpis.pendingProvisioning}
                 </p>
@@ -60,7 +60,7 @@ export function DcopsWidgets({ data }: DcopsWidgetsProps) {
           <Card className="h-full transition-all duration-200 hover:-translate-y-1 hover:shadow-md border-l-4 border-l-emerald-500 bg-white dark:bg-slate-900 cursor-pointer">
             <CardContent className="p-5 flex items-center justify-between">
               <div className="space-y-1">
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Provisioned Today</p>
+                <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">Provisioned Today</p>
                 <p className="text-2xl font-black text-slate-900 dark:text-slate-100 group-hover:text-emerald-600 transition-colors">
                   {kpis.provisioningToday}
                 </p>
@@ -78,7 +78,7 @@ export function DcopsWidgets({ data }: DcopsWidgetsProps) {
           <Card className="h-full transition-all duration-200 hover:-translate-y-1 hover:shadow-md border-l-4 border-l-indigo-500 bg-white dark:bg-slate-900 cursor-pointer">
             <CardContent className="p-5 flex items-center justify-between">
               <div className="space-y-1">
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Active VMs</p>
+                <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">Active VMs</p>
                 <p className="text-2xl font-black text-slate-900 dark:text-slate-100 group-hover:text-indigo-600 transition-colors">
                   {kpis.activeVms}
                 </p>
@@ -96,9 +96,9 @@ export function DcopsWidgets({ data }: DcopsWidgetsProps) {
           <Card className="h-full transition-all duration-200 hover:-translate-y-1 hover:shadow-md border-l-4 border-l-blue-500 bg-white dark:bg-slate-900 cursor-pointer">
             <CardContent className="p-5 flex items-center justify-between">
               <div className="space-y-1">
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Available CPU</p>
+                <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">Available CPU</p>
                 <p className="text-2xl font-black text-slate-900 dark:text-slate-100 group-hover:text-blue-600 transition-colors">
-                  {kpis.availableCpu} <span className="text-xs font-normal text-slate-400">Cores</span>
+                  {kpis.availableCpu} <span className="text-xs font-normal text-slate-600">Cores</span>
                 </p>
                 <p className="text-[11px] text-slate-500 font-medium">
                   {resourceCapacity.cpu.utilizationPercent}% allocated across hosts
@@ -116,7 +116,7 @@ export function DcopsWidgets({ data }: DcopsWidgetsProps) {
           <Card className="h-full transition-all duration-200 hover:-translate-y-1 hover:shadow-md border-l-4 border-l-cyan-500 bg-white dark:bg-slate-900 cursor-pointer">
             <CardContent className="p-5 flex items-center justify-between">
               <div className="space-y-1">
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Available RAM</p>
+                <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">Available RAM</p>
                 <p className="text-2xl font-black text-slate-900 dark:text-slate-100 group-hover:text-cyan-600 transition-colors">
                   {kpis.availableRamGb >= 1024 ? `${(kpis.availableRamGb / 1024).toFixed(1)} TB` : `${kpis.availableRamGb} GB`}
                 </p>
@@ -136,7 +136,7 @@ export function DcopsWidgets({ data }: DcopsWidgetsProps) {
           <Card className="h-full transition-all duration-200 hover:-translate-y-1 hover:shadow-md border-l-4 border-l-purple-500 bg-white dark:bg-slate-900 cursor-pointer">
             <CardContent className="p-5 flex items-center justify-between">
               <div className="space-y-1">
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Available Storage</p>
+                <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">Available Storage</p>
                 <p className="text-2xl font-black text-slate-900 dark:text-slate-100 group-hover:text-purple-600 transition-colors">
                   {kpis.availableStorageGb >= 1024 ? `${(kpis.availableStorageGb / 1024).toFixed(1)} TB` : `${kpis.availableStorageGb} GB`}
                 </p>
@@ -156,7 +156,7 @@ export function DcopsWidgets({ data }: DcopsWidgetsProps) {
           <Card className="h-full transition-all duration-200 hover:-translate-y-1 hover:shadow-md border-l-4 border-l-orange-500 bg-white dark:bg-slate-900 cursor-pointer">
             <CardContent className="p-5 flex items-center justify-between">
               <div className="space-y-1">
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Expiring VMs</p>
+                <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">Expiring VMs</p>
                 <p className="text-2xl font-black text-slate-900 dark:text-slate-100 group-hover:text-orange-600 transition-colors">
                   {kpis.expiringVms30Days}
                 </p>
@@ -174,7 +174,7 @@ export function DcopsWidgets({ data }: DcopsWidgetsProps) {
           <Card className="h-full transition-all duration-200 hover:-translate-y-1 hover:shadow-md border-l-4 border-l-rose-500 bg-white dark:bg-slate-900 cursor-pointer">
             <CardContent className="p-5 flex items-center justify-between">
               <div className="space-y-1">
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Open Operations</p>
+                <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">Open Operations</p>
                 <p className="text-2xl font-black text-slate-900 dark:text-slate-100 group-hover:text-rose-600 transition-colors">
                   {kpis.openOperations}
                 </p>
@@ -205,7 +205,7 @@ export function DcopsWidgets({ data }: DcopsWidgetsProps) {
         </CardHeader>
         <CardContent className="p-0">
           {executionQueue.length === 0 ? (
-            <div className="p-12 text-center text-slate-400">
+            <div className="p-12 text-center text-slate-600">
               <CheckCircle2 className="h-10 w-10 text-emerald-500 mx-auto mb-2 opacity-80" />
               <p className="font-bold text-slate-700 dark:text-slate-300">Execution Queue Empty</p>
               <p className="text-xs mt-1">All approved infrastructure requests have been provisioned!</p>
@@ -214,7 +214,7 @@ export function DcopsWidgets({ data }: DcopsWidgetsProps) {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/30 text-xs text-slate-400 uppercase">
+                  <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/30 text-xs text-slate-600 uppercase">
                     <th className="py-3 px-4 font-semibold">Request</th>
                     <th className="py-3 px-4 font-semibold">System Name</th>
                     <th className="py-3 px-4 font-semibold">Type</th>
@@ -229,7 +229,7 @@ export function DcopsWidgets({ data }: DcopsWidgetsProps) {
                     <tr key={item.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors">
                       <td className="py-3 px-4">
                         <span className="font-mono font-bold text-xs text-indigo-600">{item.requestId}</span>
-                        <span className="block text-[10px] text-slate-400 font-normal">{item.environment}</span>
+                        <span className="block text-[10px] text-slate-600 font-normal">{item.environment}</span>
                       </td>
                       <td className="py-3 px-4">
                         <span className="font-bold text-slate-900 dark:text-slate-100 block">{item.systemName}</span>
@@ -247,7 +247,7 @@ export function DcopsWidgets({ data }: DcopsWidgetsProps) {
                       </td>
                       <td className="py-3 px-4 text-xs text-slate-600 dark:text-slate-300">
                         <span>{item.approvedAt ? formatDistanceToNow(new Date(item.approvedAt), { addSuffix: true }) : "Recent"}</span>
-                        <span className="block text-[10px] text-slate-400">({item.hoursWaiting}h in queue)</span>
+                        <span className="block text-[10px] text-slate-600">({item.hoursWaiting}h in queue)</span>
                       </td>
                       <td className="py-3 px-4">
                         <Badge 
@@ -290,14 +290,14 @@ export function DcopsWidgets({ data }: DcopsWidgetsProps) {
           </CardHeader>
           <CardContent className="p-4 space-y-4">
             {multiVmProgress.length === 0 ? (
-              <p className="text-xs text-slate-400 p-6 text-center italic">No active multi-VM requests in progress</p>
+              <p className="text-xs text-slate-600 p-6 text-center italic">No active multi-VM requests in progress</p>
             ) : (
               multiVmProgress.map((req) => (
                 <div key={req.requestId} className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/30 space-y-3">
                   <div className="flex justify-between items-center">
                     <div>
                       <p className="font-bold text-sm text-slate-900 dark:text-slate-100">{req.systemName}</p>
-                      <p className="text-xs text-slate-400 font-mono">Request: {req.requestId}</p>
+                      <p className="text-xs text-slate-600 font-mono">Request: {req.requestId}</p>
                     </div>
                     <Badge variant="outline" className="font-bold">
                       {req.completedVms} / {req.totalVms} Completed
@@ -365,7 +365,7 @@ export function DcopsWidgets({ data }: DcopsWidgetsProps) {
                   style={{ width: `${Math.min(100, resourceCapacity.cpu.utilizationPercent)}%` }}
                 />
               </div>
-              <p className="text-[10px] text-slate-400 text-right">{resourceCapacity.cpu.available} Cores available for deployment</p>
+              <p className="text-[10px] text-slate-600 text-right">{resourceCapacity.cpu.available} Cores available for deployment</p>
             </div>
 
             {/* RAM Gauge */}
@@ -384,7 +384,7 @@ export function DcopsWidgets({ data }: DcopsWidgetsProps) {
                   style={{ width: `${Math.min(100, resourceCapacity.ram.utilizationPercent)}%` }}
                 />
               </div>
-              <p className="text-[10px] text-slate-400 text-right">{resourceCapacity.ram.availableGb >= 1024 ? `${(resourceCapacity.ram.availableGb / 1024).toFixed(1)} TB` : `${resourceCapacity.ram.availableGb} GB`} available for deployment</p>
+              <p className="text-[10px] text-slate-600 text-right">{resourceCapacity.ram.availableGb >= 1024 ? `${(resourceCapacity.ram.availableGb / 1024).toFixed(1)} TB` : `${resourceCapacity.ram.availableGb} GB`} available for deployment</p>
             </div>
 
             {/* Storage Gauge */}
@@ -403,7 +403,7 @@ export function DcopsWidgets({ data }: DcopsWidgetsProps) {
                   style={{ width: `${Math.min(100, resourceCapacity.storage.utilizationPercent)}%` }}
                 />
               </div>
-              <p className="text-[10px] text-slate-400 text-right">{resourceCapacity.storage.availableGb >= 1024 ? `${(resourceCapacity.storage.availableGb / 1024).toFixed(1)} TB` : `${resourceCapacity.storage.availableGb} GB`} available storage</p>
+              <p className="text-[10px] text-slate-600 text-right">{resourceCapacity.storage.availableGb >= 1024 ? `${(resourceCapacity.storage.availableGb / 1024).toFixed(1)} TB` : `${resourceCapacity.storage.availableGb} GB`} available storage</p>
             </div>
           </CardContent>
         </Card>
@@ -421,7 +421,7 @@ export function DcopsWidgets({ data }: DcopsWidgetsProps) {
           </CardHeader>
           <CardContent className="p-4 space-y-3">
             {operationalAlerts.length === 0 ? (
-              <p className="text-xs text-slate-400 p-6 text-center italic">No active operational alerts</p>
+              <p className="text-xs text-slate-600 p-6 text-center italic">No active operational alerts</p>
             ) : (
               operationalAlerts.map((alert) => (
                 <div 
@@ -467,10 +467,10 @@ export function DcopsWidgets({ data }: DcopsWidgetsProps) {
                   </div>
                   <div>
                     <p className="font-bold text-slate-800 dark:text-slate-200">{activity.title}</p>
-                    <p className="text-[10px] text-slate-400">{activity.subtitle}</p>
+                    <p className="text-[10px] text-slate-600">{activity.subtitle}</p>
                   </div>
                 </div>
-                <span className="text-[10px] text-slate-400">
+                <span className="text-[10px] text-slate-600">
                   {formatDistanceToNow(new Date(activity.timestamp), { addSuffix: true })}
                 </span>
               </div>

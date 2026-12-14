@@ -104,6 +104,9 @@ export async function testEmailSettings(testEmail: string): Promise<{ success: b
       host: settings.smtpHost,
       port: settings.smtpPort,
       secure: settings.secure,
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 15000,
       auth: {
         user: settings.email,
         pass: settings.password,
@@ -141,6 +144,9 @@ export async function getTransporter(): Promise<Transporter | null> {
     host: settings.smtpHost,
     port: settings.smtpPort,
     secure: settings.secure,
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
     auth: {
       user: settings.email,
       pass: settings.password,

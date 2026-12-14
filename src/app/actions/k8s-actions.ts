@@ -650,6 +650,11 @@ export async function getUserK8sNamespaces() {
         ]
       },
       include: {
+        requests: {
+          select: { systemName: true, environment: true },
+          orderBy: { createdAt: "desc" },
+          take: 1
+        },
         subdomains: {
           include: {
             requestedBy: { select: { id: true, name: true, email: true } },
@@ -659,6 +664,7 @@ export async function getUserK8sNamespaces() {
         },
         clusters: {
           include: {
+            request: { select: { systemName: true, environment: true } },
             nodeGroups: {
               include: {
                 nodes: true
@@ -670,7 +676,24 @@ export async function getUserK8sNamespaces() {
       orderBy: { name: "asc" }
     });
 
-    return { success: true, namespaces };
+    const enrichedNamespaces = namespaces.map((ns: any) => {
+      const rawSystemName =
+        ns.requests?.[0]?.systemName ||
+        ns.clusters?.find((c: any) => c.request?.systemName)?.request?.systemName ||
+        null;
+      const resolvedEnv =
+        ns.requests?.[0]?.environment ||
+        ns.clusters?.find((c: any) => c.request?.environment)?.request?.environment ||
+        null;
+
+      return {
+        ...ns,
+        systemName: rawSystemName ? formatSystemName(rawSystemName) : null,
+        environment: resolvedEnv,
+      };
+    });
+
+    return { success: true, namespaces: enrichedNamespaces };
   } catch (error) {
     console.error("Error fetching namespaces:", error);
     return { success: false, message: error instanceof Error ? error.message : "Unknown error" };

@@ -3,7 +3,8 @@
 
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
-import { getUserVms, getUserVmStats, getSystemSummary, type VmFilters, type UserVmStats, type UserVmData, type SystemSummary } from "@/app/actions/vm-management-actions";
+import { getUserVms, getUserVmStats, getSystemSummary, getUnifiedSystemInventory, type VmFilters, type UserVmStats, type UserVmData, type SystemSummary, type UnifiedSystemRow } from "@/app/actions/vm-management-actions";
+import { UnifiedSystemInventoryTable } from "@/app/inventory/components/UnifiedSystemInventoryTable";
 import { getUserK8sNamespaces } from "@/app/actions/k8s-actions";
 import { K8sDashboard } from "./components/K8sDashboard";
 import { Card, CardContent } from "@/components/ui/card";
@@ -53,7 +54,7 @@ export default function DashboardVmsPage() {
   const { data: session, status } = useSession();
   const router = useRouter();
   const queryParams = useSearchParams();
-  const [activeTab, setActiveTab] = useState<"vms" | "k8s">("vms");
+  const [resourceFilter, setResourceFilter] = useState<"by-system" | "all" | "vms" | "k8s">("by-system");
 
   const [listLoading, setListLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
@@ -68,6 +69,7 @@ export default function DashboardVmsPage() {
     staging: 0,
     withPublicIp: 0
   });
+  const [unifiedSystems, setUnifiedSystems] = useState<UnifiedSystemRow[]>([]);
   const [systemSummary, setSystemSummary] = useState<SystemSummary[]>([]);
   const [k8sNamespaces, setK8sNamespaces] = useState<any[]>([]);
   const [k8sLoading, setK8sLoading] = useState(false);
@@ -104,13 +106,15 @@ export default function DashboardVmsPage() {
   const fetchStats = async () => {
     setK8sLoading(true);
     try {
-      const [statsData, systems, k8sRes] = await Promise.all([
+      const [statsData, systems, k8sRes, unifiedRes] = await Promise.all([
         getUserVmStats(),
         getSystemSummary(),
-        getUserK8sNamespaces()
+        getUserK8sNamespaces(),
+        getUnifiedSystemInventory(),
       ]);
       setStats(statsData);
       setSystemSummary(systems);
+      setUnifiedSystems(unifiedRes);
       if (k8sRes.success && k8sRes.namespaces) {
         setK8sNamespaces(k8sRes.namespaces);
       }
@@ -188,11 +192,42 @@ export default function DashboardVmsPage() {
     }
   }
 
+  // Redirect if unauthenticated or session lost user
+  useEffect(() => {
+    if (status === "unauthenticated" || (status === "authenticated" && !session?.user)) {
+      router.replace("/auth?error=SessionExpired");
+    }
+  }, [status, session, router]);
+
   // Combined grand totals
   const grandTotalNodes = stats.totalActive + k8sTotalNodes;
   const grandTotalCpu = (stats.totalCpu || 0) + k8sTotalCpu;
   const grandTotalRam = (stats.totalRam || 0) + k8sTotalRam;
   const grandTotalStorage = (stats.totalStorage || 0);
+
+  // Filter K8s namespaces using shared page filters
+  const filteredK8sNamespaces = k8sNamespaces.filter((ns) => {
+    if (filters.systemName && filters.systemName !== "ALL") {
+      const nsSystem = (ns.systemName || "Standalone / Unassigned").toLowerCase();
+      if (nsSystem !== filters.systemName.toLowerCase()) return false;
+    }
+    if (filters.environment && filters.environment !== "ALL") {
+      if ((ns.environment || "").toUpperCase() !== filters.environment.toUpperCase()) return false;
+    }
+    if (debouncedSearch) {
+      const q = debouncedSearch.toLowerCase();
+      const matchesName = (ns.name || "").toLowerCase().includes(q);
+      const matchesSystem = (ns.systemName || "").toLowerCase().includes(q);
+      const matchesCluster = (ns.clusters || []).some((c: any) =>
+        (c.name || "").toLowerCase().includes(q)
+      );
+      const matchesSubdomain = (ns.subdomains || []).some((s: any) =>
+        (s.subdomain || "").toLowerCase().includes(q)
+      );
+      if (!matchesName && !matchesSystem && !matchesCluster && !matchesSubdomain) return false;
+    }
+    return true;
+  });
 
   if (status === "loading") {
     return (
@@ -202,15 +237,14 @@ export default function DashboardVmsPage() {
     );
   }
 
-  if (!session) {
-    router.push("/auth");
+  if (!session?.user) {
     return null;
   }
 
   return (
-    <div className="p-6 md:p-10 max-w-7xl mx-auto space-y-8">
+    <div className="p-6 md:p-8 max-w-[1440px] mx-auto space-y-5">
       {/* Breadcrumbs */}
-      <div className="flex items-center text-sm text-slate-500">
+      <div className="flex items-center text-sm text-slate-600">
         <Link href="/" className="hover:text-slate-900">Home</Link>
         <ChevronRight className="h-4 w-4 mx-2" />
         <span className="text-slate-900 font-medium">My VMs</span>
@@ -235,301 +269,172 @@ export default function DashboardVmsPage() {
         </div>
       </div>
 
-      {/* Consolidated Infrastructure footprint (VM + K8s) */}
-      <div className="space-y-3 bg-slate-50/50 p-4 rounded-xl border border-slate-100">
-        <h2 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">Consolidated Resource Footprint</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <Card className="border-none shadow-sm bg-gradient-to-br from-indigo-50/70 to-indigo-100/30 overflow-hidden border border-indigo-100/50">
-            <CardContent className="p-4 flex items-center justify-between">
-              <div className="space-y-1">
-                <span className="text-[10px] font-bold text-indigo-650 uppercase tracking-wider block">Total Deployments</span>
-                <span className="text-xl font-black text-slate-800">{grandTotalNodes} Nodes</span>
-                <span className="text-[10px] text-slate-505 font-medium block">
-                  ({stats.totalActive} VMs + {k8sTotalNodes} K8s Nodes)
-                </span>
-              </div>
-              <div className="p-2.5 bg-indigo-50 text-indigo-600 rounded-xl border border-indigo-100">
-                <Layers className="h-4.5 w-4.5" />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="border-none shadow-sm bg-gradient-to-br from-violet-50/70 to-violet-100/30 overflow-hidden border border-violet-100/50">
-            <CardContent className="p-4 flex items-center justify-between">
-              <div className="space-y-1">
-                <span className="text-[10px] font-bold text-violet-650 uppercase tracking-wider block">Consolidated CPU</span>
-                <span className="text-xl font-black text-slate-800">{grandTotalCpu} Cores</span>
-                <span className="text-[10px] text-slate-505 font-medium block">
-                  ({stats.totalCpu || 0} VM + {k8sTotalCpu} K8s) Cores
-                </span>
-              </div>
-              <div className="p-2.5 bg-violet-50 text-violet-600 rounded-xl border border-violet-100">
-                <Cpu className="h-4.5 w-4.5" />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="border-none shadow-sm bg-gradient-to-br from-emerald-50/70 to-emerald-100/30 overflow-hidden border border-emerald-100/50">
-            <CardContent className="p-4 flex items-center justify-between">
-              <div className="space-y-1">
-                <span className="text-[10px] font-bold text-emerald-650 uppercase tracking-wider block">Consolidated Memory</span>
-                <span className="text-xl font-black text-slate-800">{grandTotalRam} GB RAM</span>
-                <span className="text-[10px] text-slate-505 font-medium block">
-                  ({stats.totalRam || 0} VM + {k8sTotalRam} K8s) GB
-                </span>
-              </div>
-              <div className="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl border border-emerald-100">
-                <HardDrive className="h-4.5 w-4.5" />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="border-none shadow-sm bg-gradient-to-br from-cyan-50/70 to-cyan-100/30 overflow-hidden border border-cyan-100/50">
-            <CardContent className="p-4 flex items-center justify-between">
-              <div className="space-y-1">
-                <span className="text-[10px] font-bold text-cyan-650 uppercase tracking-wider block">Consolidated Storage</span>
-                <span className="text-xl font-black text-slate-800">{stats.totalStorage || 0} GB SSD</span>
-                <span className="text-[10px] text-slate-505 font-medium block">
-                  VM allocated storage volume
-                </span>
-              </div>
-              <div className="p-2.5 bg-cyan-50 text-cyan-600 rounded-xl border border-cyan-100">
-                <Server className="h-4.5 w-4.5" />
-              </div>
-            </CardContent>
-          </Card>
+      {/* Compact Consolidated Resource Strip */}
+      <div className="bg-white border border-slate-200 rounded-xl px-4 py-2.5 shadow-2xs flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+        <div className="flex items-baseline gap-1.5">
+          <span className="font-black text-slate-900 text-base">{grandTotalNodes}</span>
+          <span className="text-slate-600 font-medium">deployments</span>
+          <span className="text-xs text-slate-600">
+            ({stats.totalActive} VMs · {k8sTotalNodes} K8s nodes)
+          </span>
+        </div>
+        <span className="text-slate-300 hidden sm:inline">|</span>
+        <div className="flex items-baseline gap-1">
+          <span className="font-black text-slate-900 text-base">{grandTotalCpu}</span>
+          <span className="text-slate-600 font-medium">vCPU</span>
+          <span className="text-xs text-slate-600">({stats.totalCpu || 0} VM · {k8sTotalCpu} K8s)</span>
+        </div>
+        <span className="text-slate-300 hidden sm:inline">|</span>
+        <div className="flex items-baseline gap-1">
+          <span className="font-black text-slate-900 text-base">{grandTotalRam}</span>
+          <span className="text-slate-600 font-medium">GB RAM</span>
+        </div>
+        <span className="text-slate-300 hidden sm:inline">|</span>
+        <div className="flex items-baseline gap-1">
+          <span className="font-black text-slate-900 text-base">{stats.totalStorage || 0}</span>
+          <span className="text-slate-600 font-medium">GB SSD</span>
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="flex border-b border-slate-200 gap-6 mb-2">
-        <button
-          onClick={() => setActiveTab("vms")}
-          className={`pb-3 text-sm font-bold border-b-2 transition-all ${activeTab === "vms"
-            ? "border-indigo-650 text-indigo-600 font-extrabold"
-            : "border-transparent text-slate-500 hover:text-slate-900"
-            }`}
-        >
-          Virtual Machines
-        </button>
-        <button
-          onClick={() => setActiveTab("k8s")}
-          className={`pb-3 text-sm font-bold border-b-2 transition-all ${activeTab === "k8s"
-            ? "border-indigo-650 text-indigo-600 font-extrabold"
-            : "border-transparent text-slate-500 hover:text-slate-900"
-            }`}
-        >
-          Kubernetes Namespaces
-        </button>
-      </div>
-
-      {activeTab === "vms" ? (
-        <>
-          {/* Stats Summary */}
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-            <Card
-              onClick={() => handleFilterChange("environment", "ALL")}
-              className="border-none shadow-sm bg-white overflow-hidden cursor-pointer hover:shadow-md hover:scale-[1.02] transition-all duration-200 active:scale-[0.98]"
+      {/* Quick Resource Filter Pills & Shared Filters */}
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap gap-1.5 border-b border-slate-200 pb-2 w-full">
+            <button
+              type="button"
+              onClick={() => setResourceFilter("by-system")}
+              className={`px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all ${
+                resourceFilter === "by-system"
+                  ? "bg-slate-900 text-white shadow-xs"
+                  : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50"
+              }`}
             >
-              <CardContent className="p-5">
-                <div className="flex justify-between items-start">
-                  <div className="p-2 bg-indigo-50 rounded-lg text-indigo-600">
-                    <Server className="h-5 w-5" />
-                  </div>
-                  <Badge className="bg-green-100 text-green-700 border-none">Active</Badge>
-                </div>
-                <div className="mt-4">
-                  <div className="text-2xl font-bold text-slate-900">{stats.totalActive}</div>
-                  <div className="text-xs font-semibold text-slate-500 uppercase mt-1">Total Servers</div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card
-              onClick={() => handleFilterChange("environment", "PRODUCTION")}
-              className="border-none shadow-sm bg-white overflow-hidden cursor-pointer hover:shadow-md hover:scale-[1.02] transition-all duration-200 active:scale-[0.98]"
+              By system ({unifiedSystems.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setResourceFilter("all")}
+              className={`px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all ${
+                resourceFilter === "all"
+                  ? "bg-slate-900 text-white shadow-xs"
+                  : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50"
+              }`}
             >
-              <CardContent className="p-5">
-                <div className="flex justify-between items-start">
-                  <div className="p-2 bg-emerald-50 rounded-lg text-emerald-600">
-                    <CheckCircle2 className="h-5 w-5" />
-                  </div>
-                </div>
-                <div className="mt-4">
-                  <div className="text-2xl font-bold text-slate-900">{stats.production}</div>
-                  <div className="text-xs font-semibold text-slate-500 uppercase mt-1 text-emerald-600">Production</div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card
-              onClick={() => handleFilterChange("environment", "STAGING")}
-              className="border-none shadow-sm bg-white overflow-hidden cursor-pointer hover:shadow-md hover:scale-[1.02] transition-all duration-200 active:scale-[0.98]"
+              All Resources ({(vmsData?.total ?? stats.totalActive) + filteredK8sNamespaces.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setResourceFilter("vms")}
+              className={`px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all ${
+                resourceFilter === "vms"
+                  ? "bg-slate-900 text-white shadow-xs"
+                  : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50"
+              }`}
             >
-              <CardContent className="p-5">
-                <div className="flex justify-between items-start">
-                  <div className="p-2 bg-blue-50 rounded-lg text-blue-600">
-                    <Activity className="h-5 w-5" />
-                  </div>
-                </div>
-                <div className="mt-4">
-                  <div className="text-2xl font-bold text-slate-900">{stats.staging}</div>
-                  <div className="text-xs font-semibold text-slate-500 uppercase mt-1 text-blue-600">Staging</div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card
-              onClick={() => handleFilterChange("environment", "DEVELOPMENT")}
-              className="border-none shadow-sm bg-white overflow-hidden cursor-pointer hover:shadow-md hover:scale-[1.02] transition-all duration-200 active:scale-[0.98]"
+              Virtual Machines ({vmsData?.total ?? stats.totalActive})
+            </button>
+            <button
+              type="button"
+              onClick={() => setResourceFilter("k8s")}
+              className={`px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all ${
+                resourceFilter === "k8s"
+                  ? "bg-slate-900 text-white shadow-xs"
+                  : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50"
+              }`}
             >
-              <CardContent className="p-5">
-                <div className="flex justify-between items-start">
-                  <div className="p-2 bg-amber-50 rounded-lg text-amber-600">
-                    <Terminal className="h-5 w-5" />
-                  </div>
-                </div>
-                <div className="mt-4">
-                  <div className="text-2xl font-bold text-slate-900">{stats.development}</div>
-                  <div className="text-xs font-semibold text-slate-500 uppercase mt-1 text-amber-600">Development</div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card
-              onClick={() => {
-                // Filter by custom search term for public IP
-                setFilters((prev) => ({ ...prev, search: "public" }));
-                setCurrentPage(1);
-              }}
-              className="border-none shadow-sm bg-white overflow-hidden cursor-pointer hover:shadow-md hover:scale-[1.02] transition-all duration-200 active:scale-[0.98]"
-            >
-              <CardContent className="p-5">
-                <div className="flex justify-between items-start">
-                  <div className="p-2 bg-purple-50 rounded-lg text-purple-600">
-                    <Globe className="h-5 w-5" />
-                  </div>
-                </div>
-                <div className="mt-4">
-                  <div className="text-2xl font-bold text-slate-900">{stats.withPublicIp}</div>
-                  <div className="text-xs font-semibold text-slate-500 uppercase mt-1 text-purple-600">Public Access</div>
-                </div>
-              </CardContent>
-            </Card>
+              Kubernetes Namespaces ({filteredK8sNamespaces.length})
+            </button>
           </div>
+        </div>
 
-          {/* Resource Allocation Summary Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Card className="border-none shadow-sm bg-gradient-to-br from-indigo-50/50 to-indigo-100/30 overflow-hidden border border-indigo-100/30">
-              <CardContent className="p-5 flex items-center justify-between">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-wider block">Allocated CPU Cores</span>
-                  <span className="text-2xl font-black text-slate-800">{stats.totalCpu || 0} Cores</span>
-                  <span className="text-xs text-indigo-600 font-medium block pt-1">Across all active virtual machines</span>
-                </div>
-                <div className="p-3 bg-indigo-50 text-indigo-600 rounded-xl border border-indigo-100">
-                  <Cpu className="h-5 w-5" />
-                </div>
-              </CardContent>
-            </Card>
+        {resourceFilter === "by-system" && (
+          <UnifiedSystemInventoryTable
+            systems={unifiedSystems}
+            onRefresh={fetchStats}
+            vmDetailBasePath="/my-vms"
+          />
+        )}
 
-            <Card className="border-none shadow-sm bg-gradient-to-br from-emerald-50/50 to-emerald-100/30 overflow-hidden border border-emerald-100/30">
-              <CardContent className="p-5 flex items-center justify-between">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-bold text-emerald-500 uppercase tracking-wider block">Allocated Memory</span>
-                  <span className="text-2xl font-black text-slate-800">{stats.totalRam || 0} GB RAM</span>
-                  <span className="text-xs text-emerald-600 font-medium block pt-1">Total physical memory</span>
-                </div>
-                <div className="p-3 bg-emerald-50 text-emerald-600 rounded-xl border border-emerald-100">
-                  <HardDrive className="h-5 w-5" />
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="border-none shadow-sm bg-gradient-to-br from-cyan-50/50 to-cyan-100/30 overflow-hidden border border-cyan-100/30">
-              <CardContent className="p-5 flex items-center justify-between">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-bold text-cyan-500 uppercase tracking-wider block">Allocated Storage</span>
-                  <span className="text-2xl font-black text-slate-800">{stats.totalStorage || 0} GB SSD</span>
-                  <span className="text-xs text-cyan-600 font-medium block pt-1">Total Storage</span>
-                </div>
-                <div className="p-3 bg-cyan-50 text-cyan-600 rounded-xl border border-cyan-100">
-                  <Server className="h-5 w-5" />
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Filters & View Actions */}
-          <div className="flex flex-col md:flex-row gap-4 items-end">
-            <div className="flex-1 w-full space-y-4">
-              <div className="flex flex-col md:flex-row gap-4">
-                <div className="flex-1 relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                  <Input
-                    placeholder="Search by hostname, IP address or specs..."
-                    className="pl-10 bg-white border-slate-200"
-                    value={filters.search}
-                    onChange={(e) => handleFilterChange("search", e.target.value)}
-                  />
-                </div>
-                <div className="w-full md:w-48">
-                  <Select
-                    value={filters.environment}
-                    onValueChange={(v) => handleFilterChange("environment", v)}
-                  >
-                    <SelectTrigger className="bg-white border-slate-200">
-                      <SelectValue placeholder="Environment" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="ALL">All Environments</SelectItem>
-                      <SelectItem value="PRODUCTION">Production</SelectItem>
-                      <SelectItem value="STAGING">Staging</SelectItem>
-                      <SelectItem value="DEVELOPMENT">Development</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="w-full md:w-48">
-                  <Select
-                    value={filters.status}
-                    onValueChange={(v) => handleFilterChange("status", v)}
-                  >
-                    <SelectTrigger className="bg-white border-slate-200">
-                      <SelectValue placeholder="Status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="ALL">All Statuses</SelectItem>
-                      <SelectItem value="ACTIVE">Active (Running)</SelectItem>
-                      <SelectItem value="SUSPENDED">Suspended (Stopped)</SelectItem>
-                      <SelectItem value="RETIRED">Retired</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="w-full md:w-64">
-                  <Select
-                    value={filters.systemName}
-                    onValueChange={(v) => handleFilterChange("systemName", v)}
-                  >
-                    <SelectTrigger className="bg-white border-slate-200">
-                      <SelectValue placeholder="System/Project" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="ALL">All Systems</SelectItem>
-                      {systemSummary.map((sys) => (
-                        <SelectItem
-                          key={sys.systemName}
-                          value={sys.systemName}
-                        >
-                          {sys.systemName} ({sys.totalVms})
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+        {resourceFilter !== "by-system" && (
+        <div className="flex flex-col md:flex-row gap-4 items-end">
+          <div className="flex-1 w-full space-y-4">
+            <div className="flex flex-col md:flex-row gap-4">
+              <div className="flex-1 relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                <Input
+                  placeholder="Search by hostname, namespace, IP or specs..."
+                  className="pl-10 bg-white border-slate-200"
+                  value={filters.search}
+                  onChange={(e) => handleFilterChange("search", e.target.value)}
+                />
+              </div>
+              <div className="w-full md:w-48">
+                <Select
+                  value={filters.environment}
+                  onValueChange={(v) => handleFilterChange("environment", v)}
+                >
+                  <SelectTrigger aria-label="Filter by environment" className="bg-white border-slate-200">
+                    <SelectValue placeholder="Environment" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="ALL">All Environments</SelectItem>
+                    <SelectItem value="PRODUCTION">Production</SelectItem>
+                    <SelectItem value="STAGING">Staging</SelectItem>
+                    <SelectItem value="DEVELOPMENT">Development</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="w-full md:w-48">
+                <Select
+                  value={filters.status}
+                  onValueChange={(v) => handleFilterChange("status", v)}
+                >
+                  <SelectTrigger aria-label="Filter by VM status" className="bg-white border-slate-200">
+                    <SelectValue placeholder="Status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="ALL">All Statuses</SelectItem>
+                    <SelectItem value="ACTIVE">Active (Running)</SelectItem>
+                    <SelectItem value="SUSPENDED">Suspended (Stopped)</SelectItem>
+                    <SelectItem value="RETIRED">Retired</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="w-full md:w-72">
+                <Select
+                  value={filters.systemName}
+                  onValueChange={(v) => handleFilterChange("systemName", v)}
+                >
+                  <SelectTrigger aria-label="Filter by system" className="bg-white border-slate-200">
+                    <SelectValue placeholder="System/Project" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="ALL">All Systems</SelectItem>
+                    {systemSummary.map((sys) => (
+                      <SelectItem
+                        key={sys.systemName}
+                        value={sys.systemName}
+                      >
+                        {sys.systemName} ({sys.totalVms} VM, {sys.totalNamespaces} K8s)
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             </div>
           </div>
+        </div>
+        )}
+      </div>
 
+      {(resourceFilter === "all" || resourceFilter === "vms") && (
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <Server className="h-5 w-5 text-indigo-600" />
+              Virtual Machines
+            </h2>
+          </div>
           {/* VM List Table */}
           <Card className="border-none shadow-sm overflow-hidden">
             <CardContent className="p-0">
@@ -580,8 +485,15 @@ export default function DashboardVmsPage() {
                                   </Badge>
                                 )}
                               </span>
-                              <span className="text-sm text-slate-500 flex items-center gap-1.5 mt-0.5">
-                                <Layers className="h-3 w-3" /> {vm.ipAddress || "No assigned IP"}
+                              <span className="text-sm text-slate-600 flex flex-wrap items-center gap-2 mt-0.5 font-mono text-xs">
+                                <span className="inline-flex items-center gap-1">
+                                  <Layers className="h-3 w-3" /> {vm.ipAddress ? `Priv: ${vm.ipAddress}` : "No assigned IP"}
+                                </span>
+                                {vm.publicIpAddress && (
+                                  <span className="text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded text-[11px] font-semibold">
+                                    Pub: {vm.publicIpAddress}
+                                  </span>
+                                )}
                               </span>
                             </div>
                           </td>
@@ -620,8 +532,13 @@ export default function DashboardVmsPage() {
                                 <Link href={`/my-vms/${vm.id}`}>Details</Link>
                               </Button>
                               {vm.ipAddress && (
-                                <Button variant="ghost" size="icon" title="Open Subdomain" asChild className="h-8 w-8 text-slate-400 hover:text-indigo-600">
-                                  <a href={vm.subdomain ? `https://${vm.subdomain.endsWith(".dghs.gov.bd") ? vm.subdomain : `${vm.subdomain}.dghs.gov.bd`}` : '#'} target="_blank" rel="noopener noreferrer">
+                                <Button variant="ghost" size="icon" title="Open Subdomain" asChild className="h-8 w-8 text-slate-600 hover:text-indigo-600">
+                                  <a
+                                    aria-label={`Open subdomain for ${vm.hostname}`}
+                                    href={vm.subdomain ? `https://${vm.subdomain.endsWith(".dghs.gov.bd") ? vm.subdomain : `${vm.subdomain}.dghs.gov.bd`}` : '#'}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                  >
                                     <ExternalLink className="h-4 w-4" />
                                   </a>
                                 </Button>
@@ -647,13 +564,23 @@ export default function DashboardVmsPage() {
               />
             </div>
           )}
-        </>
-      ) : (
-        <K8sDashboard
-          namespaces={k8sNamespaces}
-          loading={k8sLoading}
-          onRefresh={fetchStats}
-        />
+        </div>
+      )}
+
+      {(resourceFilter === "all" || resourceFilter === "k8s") && (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <Layers className="h-5 w-5 text-indigo-600" />
+              Kubernetes Namespaces
+            </h2>
+          </div>
+          <K8sDashboard
+            namespaces={filteredK8sNamespaces}
+            loading={k8sLoading}
+            onRefresh={fetchStats}
+          />
+        </div>
       )}
     </div>
   );

@@ -50,13 +50,13 @@ export default async function DashboardPage() {
   };
 
   return (
-    <div className="p-6 md:p-10 max-w-7xl mx-auto space-y-6">
+    <div className="p-6 md:p-10 max-w-[1440px] mx-auto space-y-6">
       <RoleSwitcher />
       
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
               {getRoleLabel(primaryRole)} Dashboard
             </h1>
@@ -74,7 +74,7 @@ export default async function DashboardPage() {
       {/* Role badges */}
       {userRoles.length > 1 && (
         <div className="flex flex-wrap items-center gap-2 pt-1">
-          <span className="text-xs font-semibold text-slate-400">Assigned Roles:</span>
+          <span className="text-xs font-semibold text-slate-600">Assigned Roles:</span>
           {userRoles.map((role) => (
             <Badge 
               key={role} 

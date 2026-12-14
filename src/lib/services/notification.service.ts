@@ -120,7 +120,7 @@ export class NotificationService {
       );
 
       if (approver.email) {
-        await sendApprovalNotification(
+        void sendApprovalNotification(
           approver.email,
           approver.name || "Approver",
           systemName,
@@ -129,7 +129,7 @@ export class NotificationService {
           undefined,
           fullActionUrl,
           requestId
-        );
+        ).catch((err) => console.error("[NotificationService] Failed to send approver email:", err));
       }
     });
 
@@ -367,7 +367,9 @@ export class NotificationService {
         );
 
         if (requester.email) {
-          await sendDetailedEmail(requester.email, requester.name || "Requester");
+          void sendDetailedEmail(requester.email, requester.name || "Requester").catch((err) =>
+            console.error("[NotificationService] Failed to send requester deployment email:", err)
+          );
         }
       }
 
@@ -381,11 +383,15 @@ export class NotificationService {
         );
 
         if (developer.email) {
-          await sendDetailedEmail(developer.email, developer.name || "Developer");
+          void sendDetailedEmail(developer.email, developer.name || "Developer").catch((err) =>
+            console.error("[NotificationService] Failed to send developer deployment email:", err)
+          );
         }
       } else if (request.developerEmail) {
         // Fallback for guest/external developer
-        await sendDetailedEmail(request.developerEmail, request.developerName || "Developer");
+        void sendDetailedEmail(request.developerEmail, request.developerName || "Developer").catch((err) =>
+          console.error("[NotificationService] Failed to send guest developer deployment email:", err)
+        );
       }
     } catch (error) {
       console.error("[NotificationService] Failed to send deployment notifications:", error);
@@ -412,7 +418,7 @@ export class NotificationService {
     );
 
     if (user?.email) {
-      await sendStatusUpdateNotification(
+      void sendStatusUpdateNotification(
         user.email,
         user.name || "Requester",
         systemName,
@@ -420,7 +426,7 @@ export class NotificationService {
         comments,
         fullActionUrl,
         requestId
-      );
+      ).catch((err) => console.error("[NotificationService] Failed to send status update email:", err));
     }
   }
 
@@ -451,7 +457,7 @@ export class NotificationService {
       );
 
       if (user.email) {
-        await sendApprovalNotification(
+        void sendApprovalNotification(
           user.email,
           user.name || "DCOps",
           systemName,
@@ -460,7 +466,7 @@ export class NotificationService {
           "Request approved and ready for execution",
           fullActionUrl,
           requestId
-        );
+        ).catch((err) => console.error("[NotificationService] Failed to send DC Ops email:", err));
       }
     });
 

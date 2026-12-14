@@ -187,7 +187,7 @@ export default function ApprovalReportPage() {
 
   if (status === "loading" || loading) {
     return (
-      <div className="p-6 md:p-10 max-w-7xl mx-auto">
+      <div className="p-6 md:p-10 max-w-[1440px] mx-auto">
         <div className="animate-pulse space-y-6">
           <div className="h-8 bg-slate-200 rounded w-64"></div>
           <div className="h-48 bg-slate-200 rounded-xl"></div>
@@ -200,7 +200,7 @@ export default function ApprovalReportPage() {
   if (!session || !reportData) return null;
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto p-4 md:p-6">
+    <div className="space-y-6 max-w-[1440px] mx-auto p-4 md:p-6">
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
@@ -289,7 +289,7 @@ export default function ApprovalReportPage() {
               <TableBody>
                 {reportData.analytics.avgApprovalTimeByLevel.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={5} className="text-center py-6 text-xs text-slate-400">
+                    <TableCell colSpan={5} className="text-center py-6 text-xs text-slate-600">
                       No multi-level approval history recorded
                     </TableCell>
                   </TableRow>
@@ -301,7 +301,7 @@ export default function ApprovalReportPage() {
                         <TableCell className="font-bold text-xs text-slate-800">
                           Level {lvl.level}
                           {levelInfo && (
-                            <span className="text-slate-400 font-normal ml-1.5 text-[11px]">
+                            <span className="text-slate-600 font-normal ml-1.5 text-[11px]">
                               ({levelInfo.roleLabel})
                             </span>
                           )}
@@ -342,7 +342,7 @@ export default function ApprovalReportPage() {
               <TableBody>
                 {reportData.analytics.byApproverTurnaround.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={5} className="text-center py-6 text-xs text-slate-400">
+                    <TableCell colSpan={5} className="text-center py-6 text-xs text-slate-600">
                       No approver records available yet
                     </TableCell>
                   </TableRow>
@@ -408,7 +408,7 @@ export default function ApprovalReportPage() {
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-600" />
               <Input
                 placeholder="Search by request ID, system, or approver..."
                 value={filters.search}
@@ -484,7 +484,7 @@ export default function ApprovalReportPage() {
                       <TableCell>
                         <div>
                           <div className="font-medium text-xs text-slate-800">{req.requesterName}</div>
-                          <div className="text-[10px] text-slate-400">{req.requesterEmail}</div>
+                          <div className="text-[10px] text-slate-600">{req.requesterEmail}</div>
                         </div>
                       </TableCell>
                       <TableCell className="text-xs text-slate-700">
@@ -492,14 +492,14 @@ export default function ApprovalReportPage() {
                         {(() => {
                           const levelInfo = workflowLevels.find(w => w.level === req.currentLevel);
                           return levelInfo ? (
-                            <span className="text-[10px] text-slate-400 block truncate max-w-[120px]" title={levelInfo.roleLabel}>
+                            <span className="text-[10px] text-slate-600 block truncate max-w-[120px]" title={levelInfo.roleLabel}>
                               {levelInfo.shortName}
                             </span>
                           ) : null;
                         })()}
                       </TableCell>
                       <TableCell className="text-xs text-slate-600 font-medium">
-                        {req.approverName || <span className="text-slate-400 italic">Pending Assignment</span>}
+                        {req.approverName || <span className="text-slate-600 italic">Pending Assignment</span>}
                       </TableCell>
                       <TableCell>
                         <Badge className={`${statusColors[req.status] || "bg-slate-100 text-slate-800"} text-[10px] font-bold`}>
@@ -512,7 +512,7 @@ export default function ApprovalReportPage() {
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-1.5">
-                          <Clock className={`h-3.5 w-3.5 ${isOldPending ? "text-rose-500 animate-pulse" : "text-slate-400"}`} />
+                          <Clock className={`h-3.5 w-3.5 ${isOldPending ? "text-rose-500 animate-pulse" : "text-slate-600"}`} />
                           <span className={`text-xs ${isOldPending ? "text-rose-700 font-bold bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200" : "text-slate-700 font-medium"}`}>
                             {req.totalApprovalTime || "-"}
                           </span>

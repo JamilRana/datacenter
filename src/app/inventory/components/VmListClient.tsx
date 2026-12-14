@@ -158,7 +158,7 @@ export function VmListClient({
       {/* Filters Bar */}
       <div className="flex flex-col md:flex-row gap-4 p-5 items-center bg-slate-50/50 border-b border-slate-100">
         <div className="flex-1 relative w-full">
-           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-600" />
            <Input 
              placeholder="Search by hostname, IP address, subdomain, or owner..." 
              className="pl-9 h-11 bg-white border-slate-200"
@@ -169,6 +169,7 @@ export function VmListClient({
 
         <div className="w-full md:w-56">
            <select 
+             aria-label="Filter by lifecycle status"
              className="w-full h-11 px-3 py-2 rounded-md border border-slate-200 bg-white text-sm focus:ring-2 focus:ring-blue-500 outline-none font-medium text-slate-700 shadow-sm"
              value={statusFilter}
              onChange={(e) => handleStatusChange(e.target.value)}
@@ -201,12 +202,12 @@ export function VmListClient({
            <table className="w-full text-left">
               <thead className="bg-[#f8fafc] border-b border-slate-200">
                  <tr>
-                    <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-[0.15em]">Instance Identity</th>
-                    <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-[0.15em]">Subdomain</th>
-                    <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-[0.15em]">Owner / Context</th>
-                    <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-[0.15em] text-center">Status</th>
-                    <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-[0.15em]">Allocation Specs</th>
-                    <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-[0.15em] text-right">View Detail</th>
+                    <th className="px-6 py-4 text-[10px] font-bold text-slate-600 uppercase tracking-[0.15em]">Instance Identity</th>
+                    <th className="px-6 py-4 text-[10px] font-bold text-slate-600 uppercase tracking-[0.15em]">Subdomain</th>
+                    <th className="px-6 py-4 text-[10px] font-bold text-slate-600 uppercase tracking-[0.15em]">Owner / Context</th>
+                    <th className="px-6 py-4 text-[10px] font-bold text-slate-600 uppercase tracking-[0.15em] text-center">Status</th>
+                    <th className="px-6 py-4 text-[10px] font-bold text-slate-600 uppercase tracking-[0.15em]">Allocation Specs</th>
+                    <th className="px-6 py-4 text-[10px] font-bold text-slate-600 uppercase tracking-[0.15em] text-right">View Detail</th>
                  </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -220,7 +221,14 @@ export function VmListClient({
                              <div className="space-y-0.5">
                                 <p className="font-bold text-slate-900 leading-tight group-hover:text-blue-700 transition-colors uppercase tracking-tight">{vm.hostname || "UNNAMED_INSTANCE"}</p>
                                 <div className="flex items-center gap-2 flex-wrap">
-                                   <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest font-mono">{vm.ipAddress || "PENDING_ASSIGNMENT"}</p>
+                                   <p className="text-[10px] font-black uppercase text-slate-600 tracking-widest font-mono">
+                                     {vm.ipAddress ? `Priv: ${vm.ipAddress}` : "PENDING_ASSIGNMENT"}
+                                   </p>
+                                   {vm.publicIpAddress && (
+                                      <p className="text-[10px] font-black uppercase text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded font-mono">
+                                        Pub: {vm.publicIpAddress}
+                                      </p>
+                                   )}
                                    {(vm.systemName || vm.request?.systemName) && (
                                       <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-100 px-1.5 py-0.2 rounded">
                                          {vm.systemName || vm.request?.systemName}
@@ -252,17 +260,17 @@ export function VmListClient({
                                );
                              })
                            ) : (
-                             <span className="text-xs text-slate-400">—</span>
+                             <span className="text-xs text-slate-600">—</span>
                            )}
                          </div>
                        </td>
                        <td className="px-6 py-5">
                           <div className="space-y-1">
                              <div className="flex items-center gap-2">
-                                <User className="h-3 w-3 text-slate-400" />
+                                <User className="h-3 w-3 text-slate-600" />
                                 <p className="text-sm font-bold text-slate-700 leading-none">{vm.owner?.name}</p>
                              </div>
-                             <p className="text-[10px] text-slate-400 font-bold uppercase ml-5">{vm.request?.environment || "PRODUCTION"}</p>
+                             <p className="text-[10px] text-slate-600 font-bold uppercase ml-5">{vm.request?.environment || "PRODUCTION"}</p>
                           </div>
                        </td>
                        <td className="px-6 py-5 text-center">
@@ -279,11 +287,11 @@ export function VmListClient({
                         <td className="px-6 py-5 text-right">
                            <div className="flex items-center justify-end gap-2">
                               {canEdit && <EditVmModal vm={vm} />}
-                              <Link href={`/inventory/vms/${vm.id}`}>
-                                 <Button variant="ghost" size="icon" className="h-9 w-9 text-slate-300 hover:text-blue-600 transition-all hover:bg-white hover:shadow-sm border border-transparent hover:border-slate-100">
+                              <Button variant="ghost" size="icon" className="h-9 w-9 text-slate-500 hover:text-blue-600 transition-all hover:bg-white hover:shadow-sm border border-transparent hover:border-slate-100" asChild>
+                                 <Link href={`/inventory/vms/${vm.id}`} aria-label="View VM details" title="View VM">
                                     <Eye className="h-4 w-4" />
-                                 </Button>
-                              </Link>
+                                 </Link>
+                              </Button>
                            </div>
                         </td>
                      </tr>
@@ -317,7 +325,7 @@ export function VmListClient({
             </span>
 
             <div className="flex items-center gap-1.5">
-              <span className="text-slate-400">Rows per page:</span>
+              <span className="text-slate-600">Rows per page:</span>
               <select
                 value={pageSize}
                 onChange={(e) => handlePageSizeChange(Number(e.target.value))}
@@ -335,7 +343,7 @@ export function VmListClient({
           </div>
           
           <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-400 font-bold uppercase tracking-wider mr-1">
+            <span className="text-xs text-slate-600 font-bold uppercase tracking-wider mr-1">
               Page <span className="text-indigo-600 font-black">{currentPage}</span> of <span className="text-slate-600 font-bold">{Math.max(1, totalPages)}</span>
             </span>
 
@@ -355,7 +363,7 @@ export function VmListClient({
                 {getVisiblePages().map((item, idx) => {
                   if (typeof item !== "number") {
                     return (
-                      <span key={`ellipsis-${idx}`} className="px-1.5 text-slate-400 font-bold text-xs select-none">
+                      <span key={`ellipsis-${idx}`} className="px-1.5 text-slate-600 font-bold text-xs select-none">
                         ...
                       </span>
                     );
@@ -403,7 +411,7 @@ function getStatusStyles(status: string) {
    switch(status) {
       case 'ACTIVE': return "bg-emerald-50 text-emerald-600 border-emerald-100";
       case 'SUSPENDED': return "bg-orange-50 text-orange-600 border-orange-100";
-      case 'RETIRED': return "bg-slate-100 text-slate-400 border-slate-200 grayscale";
+      case 'RETIRED': return "bg-slate-100 text-slate-600 border-slate-200 grayscale";
       default: return "bg-slate-50 text-slate-500 border-slate-200";
    }
 }
@@ -412,7 +420,7 @@ function getStatusBadgeStyles(status: string) {
    switch(status) {
       case 'ACTIVE': return "text-emerald-700 border-emerald-400 shadow-[0_2px_10px_-3px_rgba(16,185,129,0.3)]";
       case 'SUSPENDED': return "text-orange-700 border-orange-400";
-      case 'RETIRED': return "text-slate-400 border-slate-200 bg-slate-50 opacity-60";
+      case 'RETIRED': return "text-slate-600 border-slate-200 bg-slate-50 opacity-60";
       default: return "text-slate-700 border-slate-400";
    }
 }
@@ -421,9 +429,9 @@ function SpecBadge({ icon: Icon, value, label }: { icon: LucideIcon, value: numb
   if (!value) return null;
   return (
     <div className="flex items-center gap-1.5 bg-slate-50 px-2 py-1 rounded-md border border-slate-100">
-       <Icon className="h-3 w-3 text-slate-400" />
+       <Icon className="h-3 w-3 text-slate-600" />
        <span className="text-[10px] font-black text-slate-600">{value}</span>
-       <span className="text-[8px] font-bold text-slate-400 uppercase tracking-tighter">{label}</span>
+       <span className="text-[8px] font-bold text-slate-600 uppercase tracking-tighter">{label}</span>
     </div>
   );
 }

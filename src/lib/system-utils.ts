@@ -12,6 +12,27 @@ export function normalizeSystemName(name?: string | null): string {
 }
 
 /**
+ * Derives a canonical system group name from a raw system/hostname string.
+ * Merges host-level suffixes (e.g. "ancr-system-app01", "ancr-system-db01",
+ * "shr-db02", "v-epi-api-srv01") into their logical system ("ancr-system", "shr", "v-epi").
+ */
+export function deriveCanonicalSystemName(raw?: string | null): string {
+  if (!raw || !raw.trim()) return "";
+  let s = raw.trim().replace(/\s+/g, " ");
+  // Do not auto-merge generic OS-prefixed hostnames (e.g. win2k19, win2008, ubuntu)
+  if (/^(win(2k|20\d{2}|xp|7|10|11)|ubuntu|centos|debian|rhel|alma|rocky|linux|oracle)/i.test(s)) {
+    return s;
+  }
+  if (!s.includes(" ")) {
+    const stripped = s
+      .replace(/([-_](app|db|web|api|srv|server|node|master|worker|proxy|jen|jenkins|redis|cache|mq|lb|gw|nfs|stg|stage|prod|dev|test|qa|uat|mgmt|mon|log|backup|replica|primary|secondary)\d*)+$/i, "")
+      .replace(/[-_]\d+$/i, "");
+    if (stripped.length >= 3) s = stripped;
+  }
+  return s;
+}
+
+/**
  * Formats a system name for clean display.
  * Trims leading/trailing whitespace and collapses multiple spaces, preserving casing.
  */

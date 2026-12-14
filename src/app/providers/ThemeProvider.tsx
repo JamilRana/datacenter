@@ -25,6 +25,16 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     try {
       localStorage.setItem("theme", "light");
     } catch {}
+
+    // Prevent mouse-wheel scrolling from changing values in any <input type="number">
+    const handleWheel = () => {
+      const active = document.activeElement as HTMLInputElement | null;
+      if (active && active.tagName === "INPUT" && active.type === "number") {
+        active.blur();
+      }
+    };
+    document.addEventListener("wheel", handleWheel, { passive: true });
+    return () => document.removeEventListener("wheel", handleWheel);
   }, []);
 
   return (

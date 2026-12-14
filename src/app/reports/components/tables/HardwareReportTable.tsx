@@ -341,7 +341,7 @@ export function HardwareReportTable({
       case "UNKNOWN":
       default:
         return (
-          <span className="text-[11px] text-slate-400 italic">No warranty date</span>
+          <span className="text-[11px] text-slate-600 italic">No warranty date</span>
         );
     }
   };
@@ -354,7 +354,7 @@ export function HardwareReportTable({
             <span className="font-semibold text-slate-800">
               {asset.cpuCores ? `${asset.cpuCores} Cores` : "N/A Cores"} • {asset.ramGb ? autoScaleRam(asset.ramGb) : "N/A RAM"}
             </span>
-            <span className="text-[10px] text-slate-400 truncate max-w-[180px]" title={asset.graphicsCardModel || "No GPU"}>
+            <span className="text-[10px] text-slate-600 truncate max-w-[180px]" title={asset.graphicsCardModel || "No GPU"}>
               GPU: {asset.graphicsCardModel || "None"}
             </span>
           </div>
@@ -368,7 +368,7 @@ export function HardwareReportTable({
             <span className="font-semibold text-slate-800">
               {asset.interfaces ? `${asset.interfaces} Ports` : "N/A Ports"}
             </span>
-            <span className="text-[10px] text-slate-400">
+            <span className="text-[10px] text-slate-600">
               {asset.throughputGbps ? `${asset.throughputGbps} Gbps throughput` : "Standard throughput"}
             </span>
           </div>
@@ -379,7 +379,7 @@ export function HardwareReportTable({
             <span className="font-semibold text-slate-800">
               {asset.capacityTb ? `${asset.capacityTb} TB Capacity` : "N/A TB"}
             </span>
-            <span className="text-[10px] text-slate-400">
+            <span className="text-[10px] text-slate-600">
               {asset.noOfDisks ? `${asset.noOfDisks} Disks` : "Disk array"}
             </span>
           </div>
@@ -395,7 +395,7 @@ export function HardwareReportTable({
 
   const renderUtilisationMetric = (asset: HardwareReportRow) => {
     if (asset.utilizationStatus === "N/A") {
-      return <span className="text-[11px] text-slate-400 italic">N/A</span>;
+      return <span className="text-[11px] text-slate-600 italic">N/A</span>;
     }
 
     const util = asset.utilizationPercent;
@@ -430,7 +430,7 @@ export function HardwareReportTable({
             style={{ width: `${Math.min(util, 100)}%` }} 
           />
         </div>
-        <div className="text-[9px] text-slate-400 truncate">
+        <div className="text-[9px] text-slate-600 truncate">
           {asset.allocatedCpu}c / {autoScaleRam(asset.allocatedRam)} used
         </div>
       </div>
@@ -445,46 +445,35 @@ export function HardwareReportTable({
       {loading ? (
         <ReportKpiSkeleton count={4} />
       ) : analytics ? (
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <StatCard 
-            title="Total Physical Assets" 
-            value={analytics.totalCount} 
-            icon={<Server className="text-indigo-600" size={18}/>}
-            subtitle={`${analytics.byType.find(t => t.type === 'SERVER')?.count || 0} compute servers`}
-            periodType="Current"
-            tooltip="Total physical infrastructure assets registered in the datacenter"
-          />
-          <StatCard 
-            title="Compute Capacity" 
-            value={`${analytics.totalCapacity.cpu} Cores`} 
-            icon={<Cpu className="text-blue-600" size={18}/>}
-            subtitle={`${autoScaleRam(analytics.totalCapacity.ram)} • ${autoScaleStorage(analytics.totalCapacity.storage)}`}
-            periodType="Current"
-            tooltip="Physical compute and memory capacity across all registered host assets"
-          />
-          <StatCard 
-            title="Capacity In Use" 
-            value={`${analytics.usedCapacity.cpu} Cores`} 
-            icon={<Activity className="text-emerald-600" size={18}/>}
-            subtitle={
-              analytics.unassignedVmCount && analytics.unassignedVmCount > 0
-                ? `${autoScaleRam(analytics.usedCapacity.ram)} allocated (${analytics.unassignedVmCount} unplaced VMs)`
-                : `${autoScaleRam(analytics.usedCapacity.ram)} allocated to VMs`
-            }
-            periodType="Current"
-            tooltip="Total effective CPU and RAM allocated to active virtual machines"
-          />
-          <StatCard 
-            title="Warranty Alerts" 
-            value={
-              (analytics.byWarranty.find(w => w.status === 'EXPIRED')?.count || 0) +
-              (analytics.byWarranty.find(w => w.status === 'EXPIRING_30D')?.count || 0)
-            } 
-            icon={<AlertTriangle className="text-rose-600" size={18}/>}
-            subtitle={`${analytics.byWarranty.find(w => w.status === 'EXPIRED')?.count || 0} expired warranties`}
-            periodType="Current"
-            tooltip="Hardware assets whose manufacturer warranty is either expired or expiring within 30 days"
-          />
+        <div className="bg-white border border-slate-200 rounded-xl px-4 py-2.5 shadow-2xs flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+          <div className="flex items-baseline gap-1.5">
+            <span className="font-black text-slate-900 text-base">{analytics.totalCount}</span>
+            <span className="text-slate-600 font-medium">assets</span>
+            <span className="text-xs text-slate-600">({analytics.byType.find(t => t.type === 'SERVER')?.count || 0} servers)</span>
+          </div>
+          <span className="text-slate-300 hidden sm:inline">|</span>
+          <div className="flex items-baseline gap-1">
+            <span className="font-black text-slate-900 text-base">{analytics.usedCapacity.cpu.toLocaleString()}</span>
+            <span className="text-slate-600 font-medium">/ {analytics.totalCapacity.cpu.toLocaleString()} cores</span>
+          </div>
+          <span className="text-slate-300 hidden sm:inline">|</span>
+          <div className="flex items-baseline gap-1">
+            <span className="font-black text-slate-900 text-base">{autoScaleRam(analytics.usedCapacity.ram)}</span>
+            <span className="text-slate-600 font-medium">/ {autoScaleRam(analytics.totalCapacity.ram)} RAM</span>
+          </div>
+          <span className="text-slate-300 hidden sm:inline">|</span>
+          <div className="flex items-baseline gap-1">
+            <span className="font-black text-slate-900 text-base">{autoScaleStorage(analytics.totalCapacity.storage)}</span>
+            <span className="text-slate-600 font-medium">SAN</span>
+          </div>
+          <span className="text-slate-300 hidden sm:inline">|</span>
+          <div className="flex items-baseline gap-1">
+            <span className="font-black text-rose-700 text-base">
+              {(analytics.byWarranty.find(w => w.status === 'EXPIRED')?.count || 0) +
+                (analytics.byWarranty.find(w => w.status === 'EXPIRING_30D')?.count || 0)}
+            </span>
+            <span className="text-slate-600 font-medium">warranty alerts</span>
+          </div>
         </div>
       ) : null}
 
@@ -494,7 +483,7 @@ export function HardwareReportTable({
         <div className="flex flex-col gap-4">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="relative flex-1 max-w-lg">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-600" />
               <Input
                 placeholder="Search by asset name, model, serial, cluster, or hosted VM..."
                 value={search}
@@ -553,7 +542,7 @@ export function HardwareReportTable({
 
           {/* Filter Pills */}
           <div className="flex flex-wrap items-center gap-3 pt-1 border-t border-slate-100">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-slate-400 uppercase tracking-wider">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-slate-600 uppercase tracking-wider">
               <Filter className="h-3.5 w-3.5" />
               Filters:
             </div>
@@ -567,7 +556,7 @@ export function HardwareReportTable({
                   setPage(1);
                 }}
               >
-                <SelectTrigger className="h-8 text-xs bg-slate-50 border-slate-200 focus-visible:ring-2 focus-visible:ring-indigo-500">
+                <SelectTrigger aria-label="Filter by asset type" className="h-8 text-xs bg-slate-50 border-slate-200 focus-visible:ring-2 focus-visible:ring-indigo-500">
                   <SelectValue placeholder="Asset Type" />
                 </SelectTrigger>
                 <SelectContent>
@@ -593,7 +582,7 @@ export function HardwareReportTable({
                   setPage(1);
                 }}
               >
-                <SelectTrigger className="h-8 text-xs bg-slate-50 border-slate-200 focus-visible:ring-2 focus-visible:ring-indigo-500">
+                <SelectTrigger aria-label="Filter by warranty status" className="h-8 text-xs bg-slate-50 border-slate-200 focus-visible:ring-2 focus-visible:ring-indigo-500">
                   <SelectValue placeholder="Warranty Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -616,7 +605,7 @@ export function HardwareReportTable({
                   setPage(1);
                 }}
               >
-                <SelectTrigger className="h-8 text-xs bg-slate-50 border-slate-200 focus-visible:ring-2 focus-visible:ring-indigo-500">
+                <SelectTrigger aria-label="Filter by cluster" className="h-8 text-xs bg-slate-50 border-slate-200 focus-visible:ring-2 focus-visible:ring-indigo-500">
                   <SelectValue placeholder="Cluster" />
                 </SelectTrigger>
                 <SelectContent>
@@ -656,7 +645,7 @@ export function HardwareReportTable({
             <table className="w-full text-left border-collapse">
               <thead className="bg-slate-50 border-b border-slate-100">
                 <tr>
-                  <th className="w-10 px-3 py-3.5 text-center text-xs font-bold text-slate-400"></th>
+                  <th className="w-10 px-3 py-3.5 text-center text-xs font-bold text-slate-600"></th>
                   <th className="px-5 py-3.5 text-xs font-bold text-slate-500 uppercase tracking-wider">Asset / Identification</th>
                   <th className="px-5 py-3.5 text-xs font-bold text-slate-500 uppercase tracking-wider">Type</th>
                   <th className="px-5 py-3.5 text-xs font-bold text-slate-500 uppercase tracking-wider">Hardware Specifications</th>
@@ -689,7 +678,7 @@ export function HardwareReportTable({
                           }`}
                         >
                           {/* Chevron Toggle */}
-                          <div className="w-8 flex items-center justify-center flex-shrink-0 text-slate-400 group-hover:text-slate-600">
+                          <div className="w-8 flex items-center justify-center flex-shrink-0 text-slate-600 group-hover:text-slate-600">
                             {isExpanded ? (
                               <ChevronDown className="h-4 w-4 text-indigo-600 transition-transform" />
                             ) : (
@@ -712,7 +701,7 @@ export function HardwareReportTable({
                               <span className="font-bold text-slate-900 text-xs truncate" title={asset.assetName}>
                                 {asset.assetName}
                               </span>
-                              <div className="flex items-center gap-1.5 text-[10px] text-slate-400">
+                              <div className="flex items-center gap-1.5 text-[10px] text-slate-600">
                                 <span className="font-mono">{asset.serial}</span>
                                 {asset.clusterName && asset.clusterName !== "-" && (
                                   <>
@@ -777,7 +766,7 @@ export function HardwareReportTable({
                               </div>
 
                               {asset.hostedVms.length === 0 ? (
-                                <div className="py-3 px-4 bg-white rounded-lg border border-slate-200 text-xs text-slate-400 italic">
+                                <div className="py-3 px-4 bg-white rounded-lg border border-slate-200 text-xs text-slate-600 italic">
                                   No virtual machines hosted on this asset.
                                 </div>
                               ) : (
@@ -845,7 +834,7 @@ export function HardwareReportTable({
                               </h4>
 
                               {asset.licenses.length === 0 ? (
-                                <div className="py-3 px-4 bg-white rounded-lg border border-slate-200 text-xs text-slate-400 italic">
+                                <div className="py-3 px-4 bg-white rounded-lg border border-slate-200 text-xs text-slate-600 italic">
                                   No software licenses mapped to this asset.
                                 </div>
                               ) : (

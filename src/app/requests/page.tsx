@@ -212,9 +212,9 @@ export default function MyRequestsPage() {
       description: "Request system and hardware upgrades for your instances",
       icon: Zap,
       href: "/requests/new?type=SYSTEM_UPGRADE",
-      color: "bg-violet-50 border-violet-200 hover:border-violet-400",
-      iconBg: "bg-violet-100",
-      iconColor: "text-violet-600",
+      color: "bg-slate-50 border-slate-200 hover:border-slate-400",
+      iconBg: "bg-slate-100",
+      iconColor: "text-slate-700",
     },
     {
       type: "K8S_NAMESPACE" as RequestType,
@@ -242,9 +242,9 @@ export default function MyRequestsPage() {
       description: "Request Horizon client desktop access to your VM",
       icon: Monitor,
       href: "/requests/new?type=HORIZON_ACCESS",
-      color: "bg-purple-50 border-purple-200 hover:border-purple-400",
-      iconBg: "bg-purple-100",
-      iconColor: "text-purple-600",
+      color: "bg-sky-50 border-sky-200 hover:border-sky-400",
+      iconBg: "bg-sky-100",
+      iconColor: "text-sky-700",
     },
     {
       type: "RENEWAL" as RequestType,
@@ -275,7 +275,7 @@ export default function MyRequestsPage() {
   }
 
   return (
-    <div className="p-6 md:p-10 max-w-7xl mx-auto space-y-8">
+    <div className="p-6 md:p-10 max-w-[1440px] mx-auto space-y-8">
       {/* Breadcrumbs */}
       <div className="flex items-center text-sm text-slate-500">
         <Link href="/" className="hover:text-slate-900">Home</Link>
@@ -373,7 +373,7 @@ export default function MyRequestsPage() {
                     <Badge variant="secondary" className="text-xs font-bold">
                       {stats.byType[card.type] || 0}
                     </Badge>
-                    <ArrowRight className="h-5 w-5 text-slate-400 group-hover:text-slate-600 group-hover:translate-x-1 transition-all" />
+                    <ArrowRight className="h-5 w-5 text-slate-600 group-hover:text-slate-600 group-hover:translate-x-1 transition-all" />
                   </div>
                 </div>
               </CardHeader>
@@ -427,7 +427,7 @@ export default function MyRequestsPage() {
       <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-4">
         <div className="flex flex-col md:flex-row gap-4">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-600" />
             <Input
               placeholder="Search by system or project name..."
               className="pl-9 bg-slate-50 border-slate-200"
@@ -440,7 +440,7 @@ export default function MyRequestsPage() {
               value={filters.status}
               onValueChange={(v) => handleFilterChange("status", v)}
             >
-              <SelectTrigger className="bg-slate-50 border-slate-200">
+              <SelectTrigger aria-label="Filter by request status" className="bg-slate-50 border-slate-200">
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent>
@@ -472,7 +472,7 @@ export default function MyRequestsPage() {
       {/* Request List */}
       {listLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="h-8 w-8 animate-spin text-slate-400" />
+          <Loader2 className="h-8 w-8 animate-spin text-slate-600" />
         </div>
       ) : (
         <>

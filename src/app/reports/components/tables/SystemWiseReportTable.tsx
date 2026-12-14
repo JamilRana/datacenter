@@ -320,43 +320,45 @@ export function SystemWiseReportTable({
     <div className="space-y-6">
       {error && <ReportErrorState error={error} onRetry={fetchData} />}
 
-      {/* KPI Stat Cards */}
+      {/* Compact Single-Line KPI Strip matching /inventory/vms */}
       {loading ? (
         <ReportKpiSkeleton count={4} />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <StatCard 
-            title="Total Systems" 
-            value={summary.totalSystems} 
-            icon={<FolderKanban className="text-indigo-600" size={18}/>}
-            subtitle={`${summary.totalVms} VMs across systems`}
-            periodType="Current"
-            tooltip="Total distinct business applications and systems in scope"
-          />
-          <StatCard 
-            title="Total Allocated Specs" 
-            value={`${summary.totalVcpu} Cores`} 
-            icon={<Cpu className="text-blue-600" size={18}/>}
-            subtitle={`${autoScaleRam(summary.totalRamGb)} • ${autoScaleStorage(summary.totalStorageGb)}`}
-            periodType="Current"
-            tooltip="Total effective capacity footprint allocated to virtual machines under these systems"
-          />
-          <StatCard 
-            title="Associated Requests" 
-            value={summary.totalRequests} 
-            icon={<ListChecks className="text-purple-600" size={18}/>}
-            subtitle={`${summary.totalNamespaces} K8s namespaces`}
-            periodType="Current"
-            tooltip="Total provisioning requests and container namespaces mapped to systems"
-          />
-          <StatCard 
-            title="Remote Access Users" 
-            value={summary.totalAccessUsers} 
-            icon={<ShieldCheck className="text-emerald-600" size={18}/>}
-            subtitle="VPN & Horizon credential holders"
-            periodType="Current"
-            tooltip="Total distinct people granted remote access to VMs or namespaces in these systems"
-          />
+        <div className="bg-white border border-slate-200 rounded-xl px-4 py-2.5 shadow-2xs flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+          <div className="flex items-baseline gap-1.5">
+            <span className="font-black text-slate-900 text-base">{summary.totalSystems}</span>
+            <span className="text-slate-600 font-medium">systems</span>
+          </div>
+          <span className="text-slate-300 hidden sm:inline">|</span>
+          <div className="flex items-baseline gap-1">
+            <span className="font-black text-slate-900 text-base">{summary.totalVms}</span>
+            <span className="text-slate-600 font-medium">VMs</span>
+          </div>
+          <span className="text-slate-300 hidden sm:inline">|</span>
+          <div className="flex items-baseline gap-1">
+            <span className="font-black text-slate-900 text-base">{summary.totalNamespaces}</span>
+            <span className="text-slate-600 font-medium">K8s ns</span>
+          </div>
+          <span className="text-slate-300 hidden sm:inline">|</span>
+          <div className="flex items-baseline gap-1">
+            <span className="font-black text-slate-900 text-base">{summary.totalVcpu.toLocaleString()}</span>
+            <span className="text-slate-600 font-medium">vCPU</span>
+          </div>
+          <span className="text-slate-300 hidden sm:inline">|</span>
+          <div className="flex items-baseline gap-1">
+            <span className="font-black text-slate-900 text-base">{autoScaleRam(summary.totalRamGb)}</span>
+            <span className="text-slate-600 font-medium">RAM</span>
+          </div>
+          <span className="text-slate-300 hidden sm:inline">|</span>
+          <div className="flex items-baseline gap-1">
+            <span className="font-black text-slate-900 text-base">{autoScaleStorage(summary.totalStorageGb)}</span>
+            <span className="text-slate-600 font-medium">Storage</span>
+          </div>
+          <span className="text-slate-300 hidden sm:inline">|</span>
+          <div className="flex items-baseline gap-1">
+            <span className="font-black text-slate-900 text-base">{summary.totalAccessUsers}</span>
+            <span className="text-slate-600 font-medium">access users</span>
+          </div>
         </div>
       )}
 
@@ -366,7 +368,7 @@ export function SystemWiseReportTable({
         <div className="flex flex-col gap-4">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="relative flex-1 max-w-lg">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-600" />
               <Input
                 placeholder="Search by system name, VM hostname/IP, request ID, namespace, user..."
                 value={search}
@@ -425,7 +427,7 @@ export function SystemWiseReportTable({
 
           {/* Filter Pills */}
           <div className="flex flex-wrap items-center gap-3 pt-1 border-t border-slate-100">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-slate-400 uppercase tracking-wider">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-slate-600 uppercase tracking-wider">
               <Filter className="h-3.5 w-3.5" />
               Filters:
             </div>
@@ -506,7 +508,7 @@ export function SystemWiseReportTable({
             <table className="w-full text-left border-collapse">
               <thead className="bg-slate-50 border-b border-slate-100">
                 <tr>
-                  <th className="w-10 px-3 py-3.5 text-center text-xs font-bold text-slate-400"></th>
+                  <th className="w-10 px-3 py-3.5 text-center text-xs font-bold text-slate-600"></th>
                   <th className="px-5 py-3.5 text-xs font-bold text-slate-500 uppercase tracking-wider">System / Application</th>
                   <th className="px-5 py-3.5 text-xs font-bold text-slate-500 uppercase tracking-wider">Environments</th>
                   <th className="px-5 py-3.5 text-xs font-bold text-slate-500 uppercase tracking-wider">Associated Resources</th>
@@ -539,7 +541,7 @@ export function SystemWiseReportTable({
                           }`}
                         >
                           {/* Chevron Toggle */}
-                          <div className="w-8 flex items-center justify-center flex-shrink-0 text-slate-400 group-hover:text-slate-600">
+                          <div className="w-8 flex items-center justify-center flex-shrink-0 text-slate-600 group-hover:text-slate-600">
                             {isExpanded ? (
                               <ChevronDown className="h-4 w-4 text-indigo-600 transition-transform" />
                             ) : (
@@ -549,7 +551,7 @@ export function SystemWiseReportTable({
 
                           {/* System Name */}
                           <div className="w-[30%] min-w-[220px] px-2 flex items-center gap-3">
-                            <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-indigo-50 to-slate-100 border border-indigo-100 flex items-center justify-center flex-shrink-0 text-indigo-600 shadow-xs">
+                            <div className="h-8 w-8 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center flex-shrink-0 text-slate-700">
                               <FolderKanban className="h-4 w-4" />
                             </div>
                             <div className="flex flex-col min-w-0">
@@ -557,9 +559,9 @@ export function SystemWiseReportTable({
                                 {system.systemName}
                               </span>
                               {system.id === "unassigned" ? (
-                                <span className="text-[10px] text-amber-600 font-medium">Standalone resources without system tags</span>
+                                <span className="text-[10px] text-amber-700 font-medium">Standalone resources without system tags</span>
                               ) : (
-                                <span className="text-[10px] text-slate-400 font-mono">system:{system.id}</span>
+                                <span className="text-[10px] text-slate-600 font-mono">system:{system.id}</span>
                               )}
                             </div>
                           </div>
@@ -573,7 +575,7 @@ export function SystemWiseReportTable({
                                   variant="outline" 
                                   className={`text-[9px] font-bold px-1.5 py-0 ${
                                     e === "PRODUCTION" 
-                                      ? "bg-purple-50 text-purple-700 border-purple-200"
+                                      ? "bg-slate-100 text-slate-800 border-slate-300"
                                       : e === "STAGING"
                                       ? "bg-blue-50 text-blue-700 border-blue-200"
                                       : "bg-slate-50 text-slate-600 border-slate-200"
@@ -583,7 +585,7 @@ export function SystemWiseReportTable({
                                 </Badge>
                               ))
                             ) : (
-                              <span className="text-xs text-slate-400 italic">None</span>
+                              <span className="text-xs text-slate-600 italic">None</span>
                             )}
                           </div>
 
@@ -706,7 +708,7 @@ export function SystemWiseReportTable({
                             {activeSubTab === "vms" && (
                               <div className="space-y-2">
                                 {system.vms.length === 0 ? (
-                                  <div className="py-4 px-5 bg-white rounded-xl border border-slate-200 text-xs text-slate-400 italic">
+                                  <div className="py-4 px-5 bg-white rounded-xl border border-slate-200 text-xs text-slate-600 italic">
                                     No virtual machines currently provisioned for this system.
                                   </div>
                                 ) : (
@@ -754,7 +756,7 @@ export function SystemWiseReportTable({
                                               {vm.vcpu} vCPU • {vm.ramGb} GB • {vm.storageGb} GB
                                             </td>
                                             <td className="px-4 py-2.5 text-slate-600">
-                                              {vm.hostAsset || <span className="text-slate-400 italic">Unassigned</span>}
+                                              {vm.hostAsset || <span className="text-slate-600 italic">Unassigned</span>}
                                             </td>
                                             <td className="px-4 py-2.5 text-slate-700 font-medium">
                                               {vm.ownerName}
@@ -775,7 +777,7 @@ export function SystemWiseReportTable({
                             {activeSubTab === "requests" && (
                               <div className="space-y-2">
                                 {system.requests.length === 0 ? (
-                                  <div className="py-4 px-5 bg-white rounded-xl border border-slate-200 text-xs text-slate-400 italic">
+                                  <div className="py-4 px-5 bg-white rounded-xl border border-slate-200 text-xs text-slate-600 italic">
                                     No provisioning or change requests found for this system.
                                   </div>
                                 ) : (
@@ -824,7 +826,7 @@ export function SystemWiseReportTable({
                                               <div className="flex flex-col">
                                                 <span className="font-semibold text-slate-800">{req.requesterName}</span>
                                                 {req.requesterEmail && (
-                                                  <span className="text-[10px] text-slate-400">{req.requesterEmail}</span>
+                                                  <span className="text-[10px] text-slate-600">{req.requesterEmail}</span>
                                                 )}
                                               </div>
                                             </td>
@@ -847,7 +849,7 @@ export function SystemWiseReportTable({
                             {activeSubTab === "namespaces" && (
                               <div className="space-y-2">
                                 {system.namespaces.length === 0 ? (
-                                  <div className="py-4 px-5 bg-white rounded-xl border border-slate-200 text-xs text-slate-400 italic">
+                                  <div className="py-4 px-5 bg-white rounded-xl border border-slate-200 text-xs text-slate-600 italic">
                                     No Kubernetes namespaces mapped to this system.
                                   </div>
                                 ) : (
@@ -903,7 +905,7 @@ export function SystemWiseReportTable({
                             {activeSubTab === "users" && (
                               <div className="space-y-2">
                                 {system.accessUsers.length === 0 ? (
-                                  <div className="py-4 px-5 bg-white rounded-xl border border-slate-200 text-xs text-slate-400 italic">
+                                  <div className="py-4 px-5 bg-white rounded-xl border border-slate-200 text-xs text-slate-600 italic">
                                     No remote access credentials mapped to resources in this system.
                                   </div>
                                 ) : (
@@ -930,7 +932,7 @@ export function SystemWiseReportTable({
                                                 <div className="flex flex-col">
                                                   <span className="font-semibold text-slate-800">{user.personName}</span>
                                                   {user.email && (
-                                                    <span className="text-[10px] text-slate-400">{user.email}</span>
+                                                    <span className="text-[10px] text-slate-600">{user.email}</span>
                                                   )}
                                                 </div>
                                               </div>

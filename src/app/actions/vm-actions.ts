@@ -20,6 +20,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/authOptions";
 import { SerializedVmInstance, SerializedVmInstanceDetail } from "@/types/vm";
 import { isAdmin } from "@/lib/utils";
+import { canManageInventory } from "@/lib/roles";
 import { formatSystemName } from "@/lib/system-utils";
 
 const vmBaseSchema = z.object({
@@ -268,8 +269,8 @@ export async function updateVm(formData: FormData) {
   if (!oldVm) throw new Error("VM not found");
 
   const session = await getServerSession(authOptions);
-  if (!session?.user || (!isAdmin(session.user.roles) && oldVm.ownerId !== session.user.id)) {
-    throw new Error("Unauthorized");
+  if (!session?.user || !canManageInventory(session.user.roles)) {
+    throw new Error("Unauthorized: Only Admin or DC Ops can edit VM instances");
   }
 
   const actorId = session.user.id;
@@ -346,8 +347,8 @@ export async function updateVmResources(
   const sourceRequestId = formData.get("sourceRequestId") as string | null;
 
   const session = await getServerSession(authOptions);
-  if (!session?.user || (!isAdmin(session.user.roles))) {
-    throw new Error("Unauthorized");
+  if (!session?.user || !canManageInventory(session.user.roles)) {
+    throw new Error("Unauthorized: Only Admin or DC Ops can update VM resources");
   }
   const actorId = session.user.id;
 
@@ -465,7 +466,7 @@ export async function getVmInventorySummary(): Promise<VmInventorySummary> {
   let totalStorageGb = 0;
 
   for (const s of specs) {
-    if (s.currentSpec) {
+    if (s.status === "ACTIVE" && s.currentSpec) {
       totalVcpu += s.currentSpec.vcpu || 0;
       totalRamGb += s.currentSpec.ramGb || 0;
       totalStorageGb += s.currentSpec.storageGb || 0;
@@ -609,8 +610,8 @@ export async function fetchAllVms(
 
 export async function deleteVm(id: string) {
   const session = await getServerSession(authOptions);
-  if (!session?.user || !isAdmin(session.user.roles)) {
-    throw new Error("Unauthorized: Only administrators can delete VM instances");
+  if (!session?.user || !canManageInventory(session.user.roles)) {
+    throw new Error("Unauthorized: Only Admin or DC Ops can delete VM instances");
   }
 
   const vm = await prisma.vmInstance.findUnique({

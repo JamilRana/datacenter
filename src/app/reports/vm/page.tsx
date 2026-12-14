@@ -195,7 +195,7 @@ export default function VmReportPage() {
 
   if (status === "loading" || loading) {
     return (
-      <div className="p-6 md:p-10 max-w-6xl mx-auto">
+      <div className="p-6 md:p-10 max-w-[1440px] mx-auto">
         <div className="animate-pulse space-y-6">
           <div className="h-8 bg-slate-200 rounded w-64"></div>
           <div className="h-48 bg-slate-200 rounded-xl"></div>
@@ -288,7 +288,7 @@ export default function VmReportPage() {
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-600" />
               <Input
                 placeholder="Search hostname..."
                 value={filters.search}

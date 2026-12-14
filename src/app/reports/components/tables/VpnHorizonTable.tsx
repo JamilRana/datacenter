@@ -360,7 +360,7 @@ export function VpnHorizonTable({
         <div className="flex flex-col gap-4">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="relative flex-1 max-w-lg">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-600" />
               <Input
                 placeholder="Search by person name, email, accounts, VM hostname, IP, namespace..."
                 value={search}
@@ -416,7 +416,7 @@ export function VpnHorizonTable({
 
           {/* Filter Pills */}
           <div className="flex flex-wrap items-center gap-3 pt-1 border-t border-slate-100">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-slate-400 uppercase tracking-wider">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-slate-600 uppercase tracking-wider">
               <Filter className="h-3.5 w-3.5" />
               Filters:
             </div>
@@ -493,7 +493,7 @@ export function VpnHorizonTable({
             <table className="w-full text-left border-collapse">
               <thead className="bg-slate-50 border-b border-slate-100">
                 <tr>
-                  <th className="w-10 px-3 py-3.5 text-center text-xs font-bold text-slate-400"></th>
+                  <th className="w-10 px-3 py-3.5 text-center text-xs font-bold text-slate-600"></th>
                   <th className="px-5 py-3.5 text-xs font-bold text-slate-500 uppercase tracking-wider">Person / User</th>
                   <th className="px-5 py-3.5 text-xs font-bold text-slate-500 uppercase tracking-wider">Provisioned Accounts</th>
                   <th className="px-5 py-3.5 text-xs font-bold text-slate-500 uppercase tracking-wider">Assigned Resources</th>
@@ -527,7 +527,7 @@ export function VpnHorizonTable({
                           }`}
                         >
                           {/* Expand/Collapse Toggle Button */}
-                          <div className="w-8 flex items-center justify-center flex-shrink-0 text-slate-400 group-hover:text-slate-600">
+                          <div className="w-8 flex items-center justify-center flex-shrink-0 text-slate-600 group-hover:text-slate-600">
                             {isExpanded ? (
                               <ChevronDown className="h-4 w-4 text-indigo-600 transition-transform" />
                             ) : (
@@ -550,7 +550,7 @@ export function VpnHorizonTable({
                                 )}
                               </div>
                               {item.email && (
-                                <span className="text-[10px] text-slate-400 truncate" title={item.email}>
+                                <span className="text-[10px] text-slate-600 truncate" title={item.email}>
                                   {item.email}
                                 </span>
                               )}
@@ -572,7 +572,7 @@ export function VpnHorizonTable({
                               </Badge>
                             )}
                             {!item.hasVpn && !item.hasHorizon && (
-                              <span className="text-[11px] text-slate-400 italic">No Active Credentials</span>
+                              <span className="text-[11px] text-slate-600 italic">No Active Credentials</span>
                             )}
                           </div>
 
@@ -638,7 +638,7 @@ export function VpnHorizonTable({
                                     </div>
                                     <div>
                                       <div className="font-bold text-slate-800">VPN Account: {item.vpnAccount.username}</div>
-                                      <div className="text-[10px] text-slate-400">Profile: {item.vpnAccount.vpnProfile} • IP: {item.vpnAccount.vpnIp || "Dynamic"}</div>
+                                      <div className="text-[10px] text-slate-600">Profile: {item.vpnAccount.vpnProfile} • IP: {item.vpnAccount.vpnIp || "Dynamic"}</div>
                                     </div>
                                   </div>
                                   <Badge className="bg-purple-100 text-purple-700 text-[9px] font-bold border-none">
@@ -646,7 +646,7 @@ export function VpnHorizonTable({
                                   </Badge>
                                 </div>
                               ) : (
-                                <div className="p-3 bg-white/60 rounded-xl border border-dashed border-slate-200 text-xs text-slate-400 flex items-center gap-2">
+                                <div className="p-3 bg-white/60 rounded-xl border border-dashed border-slate-200 text-xs text-slate-600 flex items-center gap-2">
                                   <ShieldCheck className="h-4 w-4 text-slate-300" />
                                   <span>No dedicated VpnUser record (access provisioned via target mapping)</span>
                                 </div>
@@ -660,7 +660,7 @@ export function VpnHorizonTable({
                                     </div>
                                     <div>
                                       <div className="font-bold text-slate-800">Horizon Account: {item.horizonAccount.username}</div>
-                                      <div className="text-[10px] text-slate-400">{item.horizonAccount.email || "Active VDI Client"}</div>
+                                      <div className="text-[10px] text-slate-600">{item.horizonAccount.email || "Active VDI Client"}</div>
                                     </div>
                                   </div>
                                   <Badge className="bg-blue-100 text-blue-700 text-[9px] font-bold border-none">
@@ -668,7 +668,7 @@ export function VpnHorizonTable({
                                   </Badge>
                                 </div>
                               ) : (
-                                <div className="p-3 bg-white/60 rounded-xl border border-dashed border-slate-200 text-xs text-slate-400 flex items-center gap-2">
+                                <div className="p-3 bg-white/60 rounded-xl border border-dashed border-slate-200 text-xs text-slate-600 flex items-center gap-2">
                                   <Laptop className="h-4 w-4 text-slate-300" />
                                   <span>No dedicated HorizonUser record (access provisioned via target mapping)</span>
                                 </div>
@@ -691,7 +691,7 @@ export function VpnHorizonTable({
                               </div>
 
                               {item.assignedVms.length === 0 ? (
-                                <div className="py-3 px-4 bg-white rounded-lg border border-slate-200 text-xs text-slate-400 italic">
+                                <div className="py-3 px-4 bg-white rounded-lg border border-slate-200 text-xs text-slate-600 italic">
                                   No virtual machines assigned to this person.
                                 </div>
                               ) : (
@@ -788,7 +788,7 @@ export function VpnHorizonTable({
                               </h4>
 
                               {item.assignedNamespaces.length === 0 ? (
-                                <div className="py-3 px-4 bg-white rounded-lg border border-slate-200 text-xs text-slate-400 italic">
+                                <div className="py-3 px-4 bg-white rounded-lg border border-slate-200 text-xs text-slate-600 italic">
                                   No Kubernetes namespaces assigned to this person.
                                 </div>
                               ) : (

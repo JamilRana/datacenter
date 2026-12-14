@@ -17,7 +17,10 @@ import {
   User,
   Users,
   Layers,
-  ArrowUpDown
+  ArrowUpDown,
+  Plus,
+  Pencil,
+  Trash2
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -29,15 +32,23 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { SystemFleetSummaryRow } from "@/app/actions/vm-management-actions";
+import { deleteSystemName, type SystemFleetSummaryRow } from "@/app/actions/vm-management-actions";
+import { ManageSystemModal } from "./ManageSystemModal";
+import { toast } from "sonner";
 
 interface SystemFleetSummaryTableProps {
   fleets: SystemFleetSummaryRow[];
+  canManage?: boolean;
+  onSystemUpdated?: () => void;
 }
 
 type SortField = "activeVms" | "vcpu" | "ram" | "storage" | "name";
 
-export function SystemFleetSummaryTable({ fleets }: SystemFleetSummaryTableProps) {
+export function SystemFleetSummaryTable({
+  fleets,
+  canManage = false,
+  onSystemUpdated,
+}: SystemFleetSummaryTableProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -49,6 +60,34 @@ export function SystemFleetSummaryTable({ fleets }: SystemFleetSummaryTableProps
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [, startTransition] = React.useTransition();
+  const [manageModalOpen, setManageModalOpen] = useState(false);
+  const [editingSystemName, setEditingSystemName] = useState<string | null>(null);
+  const [deletingSystem, setDeletingSystem] = useState<string | null>(null);
+
+  const handleOpenCreateSystem = () => {
+    setEditingSystemName(null);
+    setManageModalOpen(true);
+  };
+
+  const handleOpenEditSystem = (name: string) => {
+    setEditingSystemName(name);
+    setManageModalOpen(true);
+  };
+
+  const handleDeleteSystem = async (name: string) => {
+    if (!confirm(`Unassign all VMs and K8s namespaces from "${name}"?`)) return;
+    setDeletingSystem(name);
+    try {
+      await deleteSystemName(name);
+      toast.success(`System "${name}" unassigned`);
+      onSystemUpdated?.();
+      router.refresh();
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to unassign system");
+    } finally {
+      setDeletingSystem(null);
+    }
+  };
 
   React.useEffect(() => {
     setCurrentPage(1);
@@ -197,6 +236,16 @@ export function SystemFleetSummaryTable({ fleets }: SystemFleetSummaryTableProps
             </div>
           )}
 
+          {canManage && (
+            <Button
+              size="sm"
+              onClick={handleOpenCreateSystem}
+              className="h-8 text-xs gap-1 bg-indigo-600 hover:bg-indigo-700 text-white"
+            >
+              <Plus className="h-3.5 w-3.5" /> New System
+            </Button>
+          )}
+
           <Button
             variant="ghost"
             size="sm"
@@ -222,7 +271,7 @@ export function SystemFleetSummaryTable({ fleets }: SystemFleetSummaryTableProps
           {/* Filter & Sort Bar */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             <div className="relative flex-1 max-w-sm">
-              <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
+              <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-600" />
               <Input
                 placeholder="Search system name, owner, or hostname..."
                 value={tableFilter}
@@ -233,7 +282,7 @@ export function SystemFleetSummaryTable({ fleets }: SystemFleetSummaryTableProps
                 <button
                   type="button"
                   onClick={() => setTableFilter("")}
-                  className="absolute right-2.5 top-2 text-slate-400 hover:text-slate-600"
+                  className="absolute right-2.5 top-2 text-slate-600 hover:text-slate-600"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -242,10 +291,10 @@ export function SystemFleetSummaryTable({ fleets }: SystemFleetSummaryTableProps
 
             <div className="flex items-center gap-2">
               <span className="text-xs text-slate-500 whitespace-nowrap flex items-center gap-1">
-                <ArrowUpDown className="h-3 w-3 text-slate-400" /> Sort By:
+                <ArrowUpDown className="h-3 w-3 text-slate-600" /> Sort By:
               </span>
               <Select value={sortBy} onValueChange={(val) => setSortBy(val as SortField)}>
-                <SelectTrigger className="w-[160px] h-8 text-xs bg-white">
+                <SelectTrigger aria-label="Sort systems by" className="w-[160px] h-8 text-xs bg-white">
                   <SelectValue placeholder="Sort by" />
                 </SelectTrigger>
                 <SelectContent>
@@ -276,7 +325,7 @@ export function SystemFleetSummaryTable({ fleets }: SystemFleetSummaryTableProps
               <tbody className="divide-y divide-slate-100 bg-white">
                 {processedFleets.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-8 text-center text-slate-400 text-xs">
+                    <td colSpan={7} className="py-8 text-center text-slate-600 text-xs">
                       No matching systems found for &quot;{tableFilter}&quot;
                     </td>
                   </tr>
@@ -338,7 +387,7 @@ export function SystemFleetSummaryTable({ fleets }: SystemFleetSummaryTableProps
                         {/* Owner */}
                         <td className="py-3 px-3.5">
                           {fleet.owners.length === 0 ? (
-                            <span className="text-slate-400 italic">Unassigned</span>
+                            <span className="text-slate-600 italic">Unassigned</span>
                           ) : fleet.owners.length === 1 ? (
                             <div className="flex items-center gap-1.5">
                               <div className="w-5 h-5 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-[10px] font-bold">
@@ -348,7 +397,7 @@ export function SystemFleetSummaryTable({ fleets }: SystemFleetSummaryTableProps
                                 <p className="text-slate-800 font-medium text-xs truncate max-w-[150px]">
                                   {fleet.owners[0].name || fleet.owners[0].email}
                                 </p>
-                                <p className="text-[10px] text-slate-400 truncate max-w-[150px]">
+                                <p className="text-[10px] text-slate-600 truncate max-w-[150px]">
                                   {fleet.owners[0].email}
                                 </p>
                               </div>
@@ -374,15 +423,20 @@ export function SystemFleetSummaryTable({ fleets }: SystemFleetSummaryTableProps
                         <td className="py-3 px-3.5 text-center">
                           <div className="inline-flex flex-col items-center">
                             <span className="font-bold text-slate-900">
-                              {fleet.activeVmCount} Active
+                              {fleet.activeVmCount} VMs
                             </span>
+                            {fleet.namespaceCount > 0 && (
+                              <span className="text-[10px] text-indigo-600 font-semibold">
+                                {fleet.namespaceCount} K8s NS ({fleet.k8sNodeCount} nodes)
+                              </span>
+                            )}
                             {fleet.suspendedVmCount > 0 && (
                               <span className="text-[10px] text-amber-600 font-medium">
                                 {fleet.suspendedVmCount} Suspended
                               </span>
                             )}
                             {fleet.retiredVmCount > 0 && (
-                              <span className="text-[10px] text-slate-400">
+                              <span className="text-[10px] text-slate-600">
                                 {fleet.retiredVmCount} Retired
                               </span>
                             )}
@@ -417,25 +471,50 @@ export function SystemFleetSummaryTable({ fleets }: SystemFleetSummaryTableProps
 
                         {/* Actions */}
                         <td className="py-3 px-3.5 text-right">
-                          {isRowFiltered ? (
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={handleClearFilter}
-                              className="h-7 text-xs gap-1 border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 font-semibold"
-                            >
-                              <X className="h-3 w-3" /> Clear Filter
-                            </Button>
-                          ) : (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleApplyFilter(fleet.systemName, fleet.isStandalone)}
-                              className="h-7 text-xs gap-1 text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50 font-medium"
-                            >
-                              <Filter className="h-3 w-3" /> Filter VMs
-                            </Button>
-                          )}
+                          <div className="inline-flex items-center justify-end gap-1">
+                            {isRowFiltered ? (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={handleClearFilter}
+                                className="h-7 text-xs gap-1 border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 font-semibold"
+                              >
+                                <X className="h-3 w-3" /> Clear
+                              </Button>
+                            ) : (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleApplyFilter(fleet.systemName, fleet.isStandalone)}
+                                className="h-7 text-xs gap-1 text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50 font-medium"
+                              >
+                                <Filter className="h-3 w-3" /> Filter
+                              </Button>
+                            )}
+                            {canManage && !fleet.isStandalone && (
+                              <>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  title="Manage System & Resources"
+                                  onClick={() => handleOpenEditSystem(fleet.systemName)}
+                                  className="h-7 w-7 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50"
+                                >
+                                  <Pencil className="h-3.5 w-3.5" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  title="Unassign System Name"
+                                  disabled={deletingSystem === fleet.systemName}
+                                  onClick={() => handleDeleteSystem(fleet.systemName)}
+                                  className="h-7 w-7 text-slate-500 hover:text-red-600 hover:bg-red-50"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </Button>
+                              </>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     );
@@ -456,7 +535,7 @@ export function SystemFleetSummaryTable({ fleets }: SystemFleetSummaryTableProps
                 </span>
 
                 <div className="flex items-center gap-1.5">
-                  <span className="text-slate-400">Per page:</span>
+                  <span className="text-slate-600">Per page:</span>
                   <select
                     value={pageSize}
                     onChange={(e) => {
@@ -476,7 +555,7 @@ export function SystemFleetSummaryTable({ fleets }: SystemFleetSummaryTableProps
               </div>
 
               <div className="flex items-center gap-1.5">
-                <span className="text-xs text-slate-400 font-medium mr-1">
+                <span className="text-xs text-slate-600 font-medium mr-1">
                   Page <strong className="text-slate-700">{currentPage}</strong> of <strong className="text-slate-700">{totalFleetPages}</strong>
                 </span>
 
@@ -504,7 +583,7 @@ export function SystemFleetSummaryTable({ fleets }: SystemFleetSummaryTableProps
                     .map((item, idx) => {
                       if (typeof item !== "number") {
                         return (
-                          <span key={`ell-${idx}`} className="px-1 text-slate-400 font-bold text-xs select-none">
+                          <span key={`ell-${idx}`} className="px-1 text-slate-600 font-bold text-xs select-none">
                             ...
                           </span>
                         );
@@ -543,6 +622,16 @@ export function SystemFleetSummaryTable({ fleets }: SystemFleetSummaryTableProps
           )}
         </div>
       )}
+
+      <ManageSystemModal
+        open={manageModalOpen}
+        onOpenChange={setManageModalOpen}
+        initialSystemName={editingSystemName}
+        onSuccess={() => {
+          onSystemUpdated?.();
+          router.refresh();
+        }}
+      />
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { IdleTimer } from "@/components/auth/IdleTimer";
 
 export default function AuthSessionProvider({ children }: { children: React.ReactNode }) {
   return (
-    <SessionProvider>
+    <SessionProvider refetchInterval={60} refetchOnWindowFocus={true}>
       <IdleTimer />
       {children}
     </SessionProvider>

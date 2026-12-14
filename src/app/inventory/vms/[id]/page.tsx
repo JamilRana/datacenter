@@ -24,6 +24,7 @@ import ComplianceTagsCard from "@/components/vms/ComplianceTagsCard";
 import { EditVmModal } from "@/app/inventory/components/EditVmModal";
 import { AssignSystemModal } from "@/app/inventory/components/AssignSystemModal";
 import { isAdmin } from "@/lib/utils";
+import { canManageInventory } from "@/lib/roles";
 import { getDisplaySystemName } from "@/lib/system-utils";
 
 export default function VmDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -79,8 +80,8 @@ export default function VmDetailPage({ params }: { params: Promise<{ id: string 
   const userRoles = session?.user?.roles || [];
   const isManagement = isAdmin(userRoles);
   const isOwner = vm?.owner?.id === session?.user?.id;
-  const canEdit = isManagement || isOwner;
-  const canRename = isOwner || isManagement;
+  const canEdit = canManageInventory(userRoles);
+  const canRename = canManageInventory(userRoles);
 
   return (
     <div className="p-6 md:p-10 space-y-6 bg-slate-50/20 min-h-screen">

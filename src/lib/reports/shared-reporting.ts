@@ -20,6 +20,7 @@
 import prisma from "@/lib/prisma";
 import { Prisma, VmStatus, Environment, RequestStatus } from "@prisma/client";
 import { canManageInventory, isManagementRole } from "@/lib/roles";
+import { deriveCanonicalSystemName } from "@/lib/system-utils";
 import { differenceInDays, differenceInHours, subDays, subYears } from "date-fns";
 
 // ============================================================================
@@ -169,8 +170,9 @@ export function resolveSystemName(vm?: {
   request?: { systemName?: string | null; projectName?: string | null } | null;
 } | null): string {
   if (!vm) return "Unassigned / Standalone";
-  const name = vm.systemName?.trim() || vm.request?.systemName?.trim() || vm.request?.projectName?.trim();
-  return name ? formatSystemName(name) : "Unassigned / Standalone";
+  const raw = vm.systemName?.trim() || vm.request?.systemName?.trim() || vm.request?.projectName?.trim();
+  const canonical = deriveCanonicalSystemName(raw);
+  return canonical ? formatSystemName(canonical) : "Unassigned / Standalone";
 }
 
 /**

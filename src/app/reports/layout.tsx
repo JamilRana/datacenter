@@ -38,9 +38,9 @@ export default function ReportsLayout({ children }: { children: React.ReactNode 
   const currentSubPage = analyticsNavItems.find((item) => pathname.startsWith(item.href));
 
   return (
-    <div className="p-4 sm:p-6 md:p-8 max-w-[1650px] mx-auto space-y-5">
+    <div className="p-4 sm:p-6 md:p-8 max-w-[1440px] mx-auto space-y-5">
       {/* Dynamic Breadcrumbs & Back Nav */}
-      <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-slate-500">
+      <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600">
         <div className="flex items-center gap-2">
           <Link href="/dashboard" className="hover:text-indigo-600 transition-colors">
             Dashboard

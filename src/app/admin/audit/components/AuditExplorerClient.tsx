@@ -283,7 +283,7 @@ function LogEntry({ log, isExpanded, onToggle }: LogEntryProps) {
           </div>
         </td>
         <td className="px-6 py-4 text-right">
-          <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-300 group-hover:text-blue-500">
+          <Button variant="ghost" size="icon" aria-label={isExpanded ? "Collapse audit details" : "Expand audit details"} className="h-8 w-8 text-slate-500 group-hover:text-blue-500">
             {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
           </Button>
         </td>

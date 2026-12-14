@@ -46,7 +46,7 @@ import { autoScaleRam, autoScaleStorage } from "@/lib/format-utils";
 
 const roleColors: Record<string, string> = {
   ADMIN: "bg-red-50 text-red-700 border-red-200",
-  DC_OPS: "bg-purple-50 text-purple-700 border-purple-200",
+  DC_OPS: "bg-slate-100 text-slate-700 border-slate-300",
   APPROVER_L1: "bg-amber-50 text-amber-700 border-amber-200",
   APPROVER_L2: "bg-amber-50 text-amber-700 border-amber-200",
   APPROVER_L3: "bg-amber-50 text-amber-700 border-amber-200",
@@ -215,7 +215,7 @@ export default function UserReportPage() {
 
   if (status === "loading" || loading) {
     return (
-      <div className="p-6 md:p-10 max-w-6xl mx-auto">
+      <div className="p-6 md:p-10 max-w-[1440px] mx-auto">
         <div className="animate-pulse space-y-6">
           <div className="h-8 bg-slate-200 rounded w-64"></div>
           <div className="h-48 bg-slate-200 rounded-xl"></div>
@@ -382,7 +382,7 @@ export default function UserReportPage() {
         <CardContent className="p-4">
           <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-600" />
               <Input
                 placeholder="Search by name, email, department, or system (e.g. Kazi Fabliha Tasnim, HMIS)..."
                 value={filters.search}
@@ -393,7 +393,7 @@ export default function UserReportPage() {
                 <button
                   type="button"
                   onClick={() => handleFilterChange("search", "")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-600"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -473,7 +473,7 @@ export default function UserReportPage() {
                     {/* Systems Owned */}
                     <TableCell className="max-w-xs">
                       {user.systems.length === 0 ? (
-                        <span className="text-xs text-slate-400">None</span>
+                        <span className="text-xs text-slate-600">None</span>
                       ) : (
                         <div className="flex flex-wrap gap-1">
                           {user.systems.slice(0, 3).map((sys) => (
@@ -487,7 +487,7 @@ export default function UserReportPage() {
                             </Badge>
                           ))}
                           {user.systems.length > 3 && (
-                            <span className="text-[10px] font-bold text-slate-400 self-center">
+                            <span className="text-[10px] font-bold text-slate-600 self-center">
                               +{user.systems.length - 3} more
                             </span>
                           )}
@@ -510,7 +510,7 @@ export default function UserReportPage() {
                           </div>
                         </div>
                       ) : (
-                        <span className="text-xs text-slate-400">0 allocated</span>
+                        <span className="text-xs text-slate-600">0 allocated</span>
                       )}
                     </TableCell>
 
@@ -519,7 +519,7 @@ export default function UserReportPage() {
                       <div className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-100/80 text-xs font-semibold">
                         <Server className="h-3 w-3 text-slate-500" />
                         <span className="font-bold text-emerald-600">{user.activeVmCount}</span>
-                        <span className="text-slate-400">/</span>
+                        <span className="text-slate-600">/</span>
                         <span className="text-slate-700">{user.vmCount}</span>
                       </div>
                     </TableCell>
@@ -532,19 +532,19 @@ export default function UserReportPage() {
                           {user.namespaceCount}
                         </Badge>
                       ) : (
-                        <span className="text-xs text-slate-400">—</span>
+                        <span className="text-xs text-slate-600">—</span>
                       )}
                     </TableCell>
 
                     {/* Requests */}
                     <TableCell className="text-center">
                       {user.requestCount > 0 ? (
-                        <Badge variant="outline" className="text-xs font-bold bg-purple-50 text-purple-700 border-purple-200">
+                        <Badge variant="outline" className="text-xs font-bold bg-slate-100 text-slate-700 border-slate-300">
                           <FileCheck className="h-3 w-3 mr-1" />
                           {user.requestCount}
                         </Badge>
                       ) : (
-                        <span className="text-xs text-slate-400">—</span>
+                        <span className="text-xs text-slate-600">—</span>
                       )}
                     </TableCell>
 

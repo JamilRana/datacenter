@@ -142,7 +142,7 @@ export default function LoginPage() {
             />
           </div>
           <CardTitle className="text-2xl font-bold text-center text-slate-900 dark:text-slate-100">
-            MIS DataCenter Portal
+            <h1>MIS DataCenter Portal</h1>
           </CardTitle>
           <CardDescription className="text-center text-slate-500 dark:text-slate-400 mt-1.5 text-sm">
             {mode === "login" && "VM Request Management"}
@@ -191,7 +191,7 @@ export default function LoginPage() {
                       setSuccessMessage(null);
                       setMode("forgot");
                     }}
-                    className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline font-medium transition-colors"
+                    className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline font-medium transition-colors min-h-[24px] py-1 px-1"
                   >
                     Forgot password?
                   </button>
@@ -209,8 +209,7 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-3 text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 focus:outline-none transition-colors"
-                    tabIndex={-1}
+                    className="absolute right-2 top-2 min-h-[24px] min-w-[24px] flex items-center justify-center text-slate-500 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded transition-colors"
                     aria-label={showPassword ? "Hide password" : "Show password"}
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}

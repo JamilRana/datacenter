@@ -19,7 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Cpu, HardDrive, Layers, Server, Loader2, Sparkles } from "lucide-react";
+import { Cpu, HardDrive, Layers, Server, Loader2, Calculator } from "lucide-react";
 import { toast } from "sonner";
 import { updateApprovalK8sNodeGroup } from "@/app/actions/approval-actions";
 import { K8sRequestNodeGroup } from "@/types/requests";
@@ -219,7 +219,7 @@ export function EditK8sRequestNodeGroupModal({
             {/* Calculated Total Summary for this group */}
             <div className="p-3 bg-indigo-50/60 rounded-xl border border-indigo-100 space-y-1 text-xs">
               <div className="flex items-center gap-1.5 font-bold text-indigo-900 text-[11px]">
-                <Sparkles className="h-3.5 w-3.5 text-indigo-600" /> Group Total Allocation ({nodeCount} {nodeCount === 1 ? "Node" : "Nodes"}):
+                <Calculator className="h-3.5 w-3.5 text-indigo-600" /> Group Total Allocation ({nodeCount} {nodeCount === 1 ? "Node" : "Nodes"}):
               </div>
               <div className="grid grid-cols-3 gap-2 pt-1 text-indigo-800 font-semibold text-xs">
                 <span>{totalVcpu} vCPU Total</span>

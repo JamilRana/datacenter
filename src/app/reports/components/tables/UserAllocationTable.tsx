@@ -295,39 +295,26 @@ export function UserAllocationTable({
       {loading ? (
         <ReportKpiSkeleton count={4} />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <StatCard 
-            title="Total Users" 
-            value={summary.totalUsers || total} 
-            icon={<Users className="text-indigo-600" size={18}/>}
-            subtitle="Unique resource owners"
-            periodType="Current"
-            tooltip={METRIC_DEFINITIONS.totalUsers.definition}
-          />
-          <StatCard 
-            title="Active VMs" 
-            value={summary.totalActiveVms} 
-            icon={<Activity className="text-emerald-600" size={18}/>}
-            subtitle="Currently provisioned"
-            periodType="Current"
-            tooltip={METRIC_DEFINITIONS.activeVms.definition}
-          />
-          <StatCard 
-            title="Total vCPU" 
-            value={summary.totalVcpu} 
-            icon={<Cpu className="text-blue-600" size={18}/>}
-            subtitle={userScope}
-            periodType="Current"
-            tooltip={METRIC_DEFINITIONS.totalVcpu.definition}
-          />
-          <StatCard 
-            title="RAM Allocated" 
-            value={autoScaleRam(summary.totalRamGb)} 
-            icon={<HardDrive className="text-purple-600" size={18}/>}
-            subtitle="Total memory footprint"
-            periodType="Current"
-            tooltip={METRIC_DEFINITIONS.totalRam.definition}
-          />
+        <div className="bg-white border border-slate-200 rounded-xl px-4 py-2.5 shadow-2xs flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+          <div className="flex items-baseline gap-1.5">
+            <span className="font-black text-slate-900 text-base">{summary.totalUsers || total}</span>
+            <span className="text-slate-600 font-medium">users</span>
+          </div>
+          <span className="text-slate-300 hidden sm:inline">|</span>
+          <div className="flex items-baseline gap-1">
+            <span className="font-black text-slate-900 text-base">{summary.totalActiveVms}</span>
+            <span className="text-slate-600 font-medium">active VMs</span>
+          </div>
+          <span className="text-slate-300 hidden sm:inline">|</span>
+          <div className="flex items-baseline gap-1">
+            <span className="font-black text-slate-900 text-base">{summary.totalVcpu.toLocaleString()}</span>
+            <span className="text-slate-600 font-medium">vCPU</span>
+          </div>
+          <span className="text-slate-300 hidden sm:inline">|</span>
+          <div className="flex items-baseline gap-1">
+            <span className="font-black text-slate-900 text-base">{autoScaleRam(summary.totalRamGb)}</span>
+            <span className="text-slate-600 font-medium">RAM</span>
+          </div>
         </div>
       )}
 
@@ -335,7 +322,7 @@ export function UserAllocationTable({
       <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
         <div className="p-4 border-b border-slate-100 bg-slate-50/50 flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="relative flex-1 w-full max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600" size={16} />
             <Input 
               placeholder="Search by user name, email, organization, or system..." 
               className="pl-9 h-9 border-slate-200 focus-visible:ring-2 focus-visible:ring-indigo-500"

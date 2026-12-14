@@ -74,7 +74,7 @@ export default function InventoryHubPage() {
 
   if (status === "loading" || loading) {
     return (
-      <div className="p-6 md:p-10 max-w-6xl mx-auto">
+      <div className="p-6 md:p-10 max-w-[1440px] mx-auto">
         <div className="animate-pulse space-y-6">
           <div className="h-8 bg-slate-200 rounded w-64"></div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -88,7 +88,7 @@ export default function InventoryHubPage() {
   }
 
   return (
-    <div className="p-6 md:p-10 max-w-6xl mx-auto space-y-6">
+    <div className="p-6 md:p-10 max-w-[1440px] mx-auto space-y-6">
       {/* Header */}
       <div>
         <h1 className="text-3xl font-bold tracking-tight text-slate-900">Inventory Hub</h1>
@@ -106,7 +106,7 @@ export default function InventoryHubPage() {
 
       {/* Main Navigation Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-6">
-        {/* VM Instances */}
+        {/* Systems, VMs & K8s */}
         <Link href="/inventory/vms" className="group">
           <Card className="h-full transition-all duration-300 border-2 border-blue-200 hover:border-blue-400 hover:shadow-lg cursor-pointer">
             <CardHeader className="pb-3">
@@ -114,41 +114,23 @@ export default function InventoryHubPage() {
                 <div className="p-3 rounded-xl bg-blue-100">
                   <Server className="h-7 w-7 text-blue-600" />
                 </div>
-                <ArrowRight className="h-5 w-5 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-1 transition-all" />
+                <ArrowRight className="h-5 w-5 text-slate-600 group-hover:text-blue-600 group-hover:translate-x-1 transition-all" />
               </div>
             </CardHeader>
             <CardContent>
-              <CardTitle className="text-xl text-slate-900">VM Instances</CardTitle>
+              <CardTitle className="text-xl text-slate-900">Systems, VMs &amp; K8s</CardTitle>
               <CardDescription className="mt-2 text-slate-600">
-                Provisioned virtual machines with active resources
+                Unified system fleets, virtual machines, and Kubernetes namespaces
               </CardDescription>
-              <div className="mt-6 pt-4 border-t border-slate-100">
-                <span className="text-3xl font-bold text-slate-900">{stats.activeVms}</span>
-                <span className="text-sm text-slate-500 ml-2">Active VMs</span>
-              </div>
-            </CardContent>
-          </Card>
-        </Link>
-
-        {/* K8s Namespaces */}
-        <Link href="/inventory/namespaces" className="group">
-          <Card className="h-full transition-all duration-300 border-2 border-indigo-200 hover:border-indigo-400 hover:shadow-lg cursor-pointer">
-            <CardHeader className="pb-3">
-              <div className="flex items-center justify-between">
-                <div className="p-3 rounded-xl bg-indigo-100">
-                  <Box className="h-7 w-7 text-indigo-600" />
+              <div className="mt-6 pt-4 border-t border-slate-100 flex items-baseline gap-4">
+                <div>
+                  <span className="text-3xl font-bold text-slate-900">{stats.activeVms}</span>
+                  <span className="text-sm text-slate-500 ml-1.5">VMs</span>
                 </div>
-                <ArrowRight className="h-5 w-5 text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-1 transition-all" />
-              </div>
-            </CardHeader>
-            <CardContent>
-              <CardTitle className="text-xl text-slate-900">K8s Namespaces</CardTitle>
-              <CardDescription className="mt-2 text-slate-600">
-                Kubernetes namespace clusters and node allocations
-              </CardDescription>
-              <div className="mt-6 pt-4 border-t border-slate-100">
-                <span className="text-3xl font-bold text-slate-900">{stats.totalNamespaces}</span>
-                <span className="text-sm text-slate-500 ml-2">Namespaces</span>
+                <div>
+                  <span className="text-2xl font-bold text-indigo-600">{stats.totalNamespaces}</span>
+                  <span className="text-sm text-slate-500 ml-1.5">K8s NS</span>
+                </div>
               </div>
             </CardContent>
           </Card>
@@ -162,7 +144,7 @@ export default function InventoryHubPage() {
                 <div className="p-3 rounded-xl bg-emerald-100">
                   <HardDrive className="h-7 w-7 text-emerald-600" />
                 </div>
-                <ArrowRight className="h-5 w-5 text-slate-400 group-hover:text-emerald-600 group-hover:translate-x-1 transition-all" />
+                <ArrowRight className="h-5 w-5 text-slate-600 group-hover:text-emerald-600 group-hover:translate-x-1 transition-all" />
               </div>
             </CardHeader>
             <CardContent>
@@ -187,7 +169,7 @@ export default function InventoryHubPage() {
                   <div className="p-3 rounded-xl bg-amber-100">
                     <Layers className="h-7 w-7 text-amber-600" />
                   </div>
-                  <ArrowRight className="h-5 w-5 text-slate-400 group-hover:text-amber-600 group-hover:translate-x-1 transition-all" />
+                  <ArrowRight className="h-5 w-5 text-slate-600 group-hover:text-amber-600 group-hover:translate-x-1 transition-all" />
                 </div>
               </CardHeader>
               <CardContent>
@@ -218,7 +200,7 @@ export default function InventoryHubPage() {
                       {stats.expiringLicenses} Expiring
                     </Badge>
                   )}
-                  <ArrowRight className="h-5 w-5 text-slate-400 group-hover:text-purple-600 group-hover:translate-x-1 transition-all" />
+                  <ArrowRight className="h-5 w-5 text-slate-600 group-hover:text-purple-600 group-hover:translate-x-1 transition-all" />
                 </div>
               </div>
             </CardHeader>
@@ -244,7 +226,7 @@ export default function InventoryHubPage() {
                   <div className="p-3 rounded-xl bg-amber-100">
                     <Users className="h-7 w-7 text-amber-600" />
                   </div>
-                  <ArrowRight className="h-5 w-5 text-slate-400 group-hover:text-amber-600 group-hover:translate-x-1 transition-all" />
+                  <ArrowRight className="h-5 w-5 text-slate-600 group-hover:text-amber-600 group-hover:translate-x-1 transition-all" />
                 </div>
               </CardHeader>
               <CardContent>
@@ -270,7 +252,7 @@ export default function InventoryHubPage() {
                   <div className="p-3 rounded-xl bg-emerald-100">
                     <Shield className="h-7 w-7 text-emerald-600" />
                   </div>
-                  <ArrowRight className="h-5 w-5 text-slate-400 group-hover:text-emerald-600 group-hover:translate-x-1 transition-all" />
+                  <ArrowRight className="h-5 w-5 text-slate-600 group-hover:text-emerald-600 group-hover:translate-x-1 transition-all" />
                 </div>
               </CardHeader>
               <CardContent>
@@ -323,7 +305,7 @@ export default function InventoryHubPage() {
         <Card className="bg-slate-50 border-slate-200">
           <CardContent className="p-6">
             <div className="flex items-start gap-4">
-              <Box className="h-5 w-5 text-slate-400 mt-0.5" />
+              <Box className="h-5 w-5 text-slate-600 mt-0.5" />
               <div>
                 <p className="text-sm text-slate-600">
                   You have view-only access to your VM inventory. 

@@ -20,7 +20,7 @@ export default async function AdminLayout({
     <div className="min-h-screen bg-slate-50/20">
       <AdminNav />
       <main className="p-4 lg:p-8">
-        <div className="max-w-7xl mx-auto h-full">
+        <div className="max-w-[1440px] mx-auto h-full">
           {children}
         </div>
       </main>

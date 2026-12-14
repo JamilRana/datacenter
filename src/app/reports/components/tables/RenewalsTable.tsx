@@ -111,7 +111,7 @@ export function RenewalsTable({ dateRange }: { dateRange?: { from: Date; to: Dat
       header: "Renewal Date",
       cell: info => (
         <div className="flex items-center gap-2">
-          <Calendar size={14} className="text-slate-400" />
+          <Calendar size={14} className="text-slate-600" />
           <span className="font-medium">{format(new Date(info.getValue() as string), "MMM dd, yyyy")}</span>
         </div>
       )
@@ -227,7 +227,7 @@ export function RenewalsTable({ dateRange }: { dateRange?: { from: Date; to: Dat
       <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
         <div className="p-4 border-b border-slate-100 bg-slate-50/50 flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="relative flex-1 w-full max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600" size={16} />
             <Input 
               placeholder="Search by VM name or owner..." 
               className="pl-9 h-10 border-slate-200 focus-visible:ring-indigo-500 bg-white"
@@ -253,7 +253,7 @@ export function RenewalsTable({ dateRange }: { dateRange?: { from: Date; to: Dat
           {loading ? (
             <div className="flex flex-col items-center justify-center p-20 gap-3">
               <Loader2 className="h-10 w-10 animate-spin text-indigo-600" />
-              <p className="text-slate-400 font-bold uppercase tracking-widest text-[10px]">Checking expiration dates...</p>
+              <p className="text-slate-600 font-bold uppercase tracking-widest text-[10px]">Checking expiration dates...</p>
             </div>
           ) : data.length === 0 ? (
             <div className="flex flex-col items-center justify-center p-20 opacity-40">

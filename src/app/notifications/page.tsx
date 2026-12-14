@@ -111,7 +111,7 @@ export default async function NotificationsPage() {
                         )}>
                           {notification.message}
                         </p>
-                        <p className="text-xs text-slate-400 mt-1">
+                        <p className="text-xs text-slate-600 mt-1">
                           {formatTime(notification.createdAt)}
                         </p>
                       </div>
@@ -121,7 +121,9 @@ export default async function NotificationsPage() {
                             <Button 
                               variant="ghost" 
                               size="icon"
-                              className="h-8 w-8 text-slate-400 hover:text-indigo-600"
+                              aria-label="Mark notification as read"
+                              title="Mark as read"
+                              className="h-8 w-8 text-slate-500 hover:text-indigo-600"
                             >
                               <Check className="h-4 w-4" />
                             </Button>
@@ -131,10 +133,10 @@ export default async function NotificationsPage() {
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="h-8 w-8 text-slate-400 hover:text-indigo-600"
+                            className="h-8 w-8 text-slate-500 hover:text-indigo-600"
                             asChild
                           >
-                            <a href={notification.link}>
+                            <a href={notification.link} aria-label="Open notification link" title="Open link">
                               <ExternalLink className="h-4 w-4" />
                             </a>
                           </Button>

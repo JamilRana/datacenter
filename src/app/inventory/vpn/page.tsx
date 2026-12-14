@@ -355,7 +355,7 @@ export default function VpnPage() {
 
   if (status === "loading" || loading) {
     return (
-      <div className="p-6 md:p-10 max-w-6xl mx-auto space-y-6">
+      <div className="p-6 md:p-10 max-w-[1440px] mx-auto space-y-6">
         <div className="animate-pulse space-y-4">
           <div className="h-8 bg-slate-200 rounded w-1/4"></div>
           <div className="h-64 bg-slate-200 rounded-xl"></div>
@@ -365,7 +365,7 @@ export default function VpnPage() {
   }
 
   return (
-    <div className="p-6 md:p-10 max-w-6xl mx-auto space-y-6">
+    <div className="p-6 md:p-10 max-w-[1440px] mx-auto space-y-6">
       {/* Breadcrumb */}
       <nav className="flex items-center gap-2 text-sm text-slate-500">
         <Link href="/inventory" className="hover:text-indigo-600 flex items-center gap-1">
@@ -392,7 +392,7 @@ export default function VpnPage() {
       <Card className="border-none shadow-sm overflow-hidden bg-white">
         <div className="flex flex-col md:flex-row gap-4 p-5 items-center bg-slate-50/50 border-b border-slate-100">
           <div className="flex-1 relative w-full">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-600" />
             <Input 
               placeholder="Search VPN users by username, IP, or tagged user..." 
               className="pl-9 h-11 bg-white border-slate-200"
@@ -412,13 +412,13 @@ export default function VpnPage() {
               <thead className="bg-[#f8fafc] border-b border-slate-200">
                 <tr>
                   <th className="w-10 px-6 py-4"></th>
-                  <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">VPN User</th>
-                  <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Full Name</th>
-                  <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">VPN IP Address</th>
-                  <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Tunnel Profile</th>
-                  <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest text-center">Status</th>
-                  <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest text-center">Assignments</th>
-                  <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest text-right">Actions</th>
+                  <th className="px-6 py-4 text-[10px] font-bold text-slate-600 uppercase tracking-widest">VPN User</th>
+                  <th className="px-6 py-4 text-[10px] font-bold text-slate-600 uppercase tracking-widest">Full Name</th>
+                  <th className="px-6 py-4 text-[10px] font-bold text-slate-600 uppercase tracking-widest">VPN IP Address</th>
+                  <th className="px-6 py-4 text-[10px] font-bold text-slate-600 uppercase tracking-widest">Tunnel Profile</th>
+                  <th className="px-6 py-4 text-[10px] font-bold text-slate-600 uppercase tracking-widest text-center">Status</th>
+                  <th className="px-6 py-4 text-[10px] font-bold text-slate-600 uppercase tracking-widest text-center">Assignments</th>
+                  <th className="px-6 py-4 text-[10px] font-bold text-slate-600 uppercase tracking-widest text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -432,9 +432,9 @@ export default function VpnPage() {
                       >
                         <td className="px-6 py-4">
                           {isExpanded ? (
-                            <ChevronUp className="h-4 w-4 text-slate-400" />
+                            <ChevronUp className="h-4 w-4 text-slate-600" />
                           ) : (
-                            <ChevronDown className="h-4 w-4 text-slate-400" />
+                            <ChevronDown className="h-4 w-4 text-slate-600" />
                           )}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
@@ -446,7 +446,7 @@ export default function VpnPage() {
                               <div className="font-bold text-slate-800">{user.username}</div>
                               {user.user && (
                                 <div className="text-[11px] text-indigo-600 font-medium flex items-center gap-1">
-                                  <span className="text-slate-400">Tagged:</span> {user.user.name}
+                                  <span className="text-slate-600">Tagged:</span> {user.user.name}
                                 </div>
                               )}
                             </div>
@@ -480,15 +480,15 @@ export default function VpnPage() {
                             <Button 
                               variant="ghost" 
                               size="sm" 
-                              className="text-slate-400 hover:text-indigo-600 gap-1"
+                              className="text-slate-600 hover:text-indigo-600 gap-1"
                               onClick={(e) => openAssignDialog(user.id, e)}
                             >
                               <PlusCircle className="h-4 w-4" /> Assign
                             </Button>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-indigo-600" onClick={(e) => openEditUserDialog(user, e)}>
+                            <Button variant="ghost" size="icon" aria-label={`Edit VPN user ${user.username || ""}`} title="Edit User" className="h-8 w-8 text-slate-500 hover:text-indigo-600" onClick={(e) => openEditUserDialog(user, e)}>
                               <Edit className="h-4 w-4" />
                             </Button>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-red-600" onClick={(e) => handleDeleteUser(user.id, e)}>
+                            <Button variant="ghost" size="icon" aria-label={`Delete VPN user ${user.username || ""}`} title="Delete User" className="h-8 w-8 text-slate-500 hover:text-red-600" onClick={(e) => handleDeleteUser(user.id, e)}>
                               <Trash2 className="h-4 w-4" />
                             </Button>
                           </div>
@@ -517,13 +517,13 @@ export default function VpnPage() {
                                 <table className="w-full text-left text-xs divide-y divide-slate-100">
                                   <thead className="bg-[#fafafa]">
                                     <tr>
-                                      <th className="px-4 py-2 font-semibold text-slate-400">Type</th>
-                                      <th className="px-4 py-2 font-semibold text-slate-400">Resource Name</th>
-                                      <th className="px-4 py-2 font-semibold text-slate-400">Internal IP / Address</th>
-                                      <th className="px-4 py-2 font-semibold text-slate-400">Assigned By</th>
-                                      <th className="px-4 py-2 font-semibold text-slate-400">Expires At</th>
-                                      <th className="px-4 py-2 font-semibold text-slate-400">Notes</th>
-                                      <th className="px-4 py-2 font-semibold text-slate-400 text-right">Action</th>
+                                      <th className="px-4 py-2 font-semibold text-slate-600">Type</th>
+                                      <th className="px-4 py-2 font-semibold text-slate-600">Resource Name</th>
+                                      <th className="px-4 py-2 font-semibold text-slate-600">Internal IP / Address</th>
+                                      <th className="px-4 py-2 font-semibold text-slate-600">Assigned By</th>
+                                      <th className="px-4 py-2 font-semibold text-slate-600">Expires At</th>
+                                      <th className="px-4 py-2 font-semibold text-slate-600">Notes</th>
+                                      <th className="px-4 py-2 font-semibold text-slate-600 text-right">Action</th>
                                     </tr>
                                   </thead>
                                   <tbody className="divide-y divide-slate-100">
@@ -539,12 +539,12 @@ export default function VpnPage() {
                                         <td className="px-4 py-2">
                                           {asg.vmId ? (
                                             <span className="font-semibold text-slate-700 flex items-center gap-1">
-                                              <Server className="w-3.5 h-3.5 text-slate-400" />
+                                              <Server className="w-3.5 h-3.5 text-slate-600" />
                                               {asg.vm?.hostname || "Unnamed VM"}
                                             </span>
                                           ) : (
                                             <span className="font-semibold text-slate-700 flex items-center gap-1">
-                                              <Globe className="w-3.5 h-3.5 text-slate-400" />
+                                              <Globe className="w-3.5 h-3.5 text-slate-600" />
                                               {asg.namespace?.name || "K8s Namespace"}
                                             </span>
                                           )}
@@ -565,7 +565,7 @@ export default function VpnPage() {
                                           <Button 
                                             variant="ghost" 
                                             size="icon" 
-                                            className="h-6 w-6 text-slate-400 hover:text-red-650"
+                                            className="h-6 w-6 text-slate-600 hover:text-red-650"
                                             onClick={() => handleRemoveAssignment(asg.id)}
                                           >
                                             <MinusCircle className="h-4.5 w-4.5" />
@@ -575,7 +575,7 @@ export default function VpnPage() {
                                     ))}
                                     {(!user.assignments || user.assignments.length === 0) && (
                                       <tr>
-                                        <td colSpan={7} className="px-4 py-4 text-center text-slate-400">
+                                        <td colSpan={7} className="px-4 py-4 text-center text-slate-600">
                                           No resource assignments mapped yet.
                                         </td>
                                       </tr>
@@ -592,7 +592,7 @@ export default function VpnPage() {
                 })}
                 {users.length === 0 && (
                   <tr>
-                    <td colSpan={8} className="px-6 py-12 text-center text-slate-400 text-sm">
+                    <td colSpan={8} className="px-6 py-12 text-center text-slate-600 text-sm">
                       No VPN users found.
                     </td>
                   </tr>
@@ -631,7 +631,7 @@ export default function VpnPage() {
                   {getVisiblePages().map((item, idx) => {
                     if (typeof item !== "number") {
                       return (
-                        <span key={`ellipsis-${idx}`} className="px-1.5 text-slate-400 font-bold text-xs select-none">
+                        <span key={`ellipsis-${idx}`} className="px-1.5 text-slate-600 font-bold text-xs select-none">
                           ...
                         </span>
                       );
@@ -696,7 +696,7 @@ export default function VpnPage() {
                 placeholder="Select system user to tag..."
                 searchPlaceholder="Search by name or email..."
               />
-              <p className="text-[11px] text-slate-400">Selecting a user auto-populates their full name and suggests a VPN username.</p>
+              <p className="text-[11px] text-slate-600">Selecting a user auto-populates their full name and suggests a VPN username.</p>
             </div>
             <div className="space-y-2">
               <Label className="font-bold">VPN Username *</Label>
@@ -724,7 +724,7 @@ export default function VpnPage() {
                 placeholder="e.g. 10.8.0.51" 
                 className="border-slate-200 focus:border-indigo-500"
               />
-              <p className="text-[10px] text-slate-400">Must be a unique static IPv4 allocation on the VPN subnet.</p>
+              <p className="text-[10px] text-slate-600">Must be a unique static IPv4 allocation on the VPN subnet.</p>
             </div>
             <div className="space-y-2">
               <Label className="font-bold">Status *</Label>
@@ -872,7 +872,7 @@ export default function VpnPage() {
             <div className="space-y-2">
               <Label className="font-bold">Select Target {assignmentType === "VM" ? "Virtual Machines" : "Namespaces"} *</Label>
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-600" />
                 <Input 
                   placeholder={`Search ${assignmentType === "VM" ? "VM by hostname or IP..." : "Namespace by name or IP..."}`}
                   value={searchResourceQuery}
@@ -916,7 +916,7 @@ export default function VpnPage() {
                         <span className="font-semibold text-slate-800">
                           {assignmentType === "VM" ? opt.hostname : opt.name}
                         </span>
-                        <span className="text-slate-400 ml-1.5 font-mono text-[10px]">
+                        <span className="text-slate-600 ml-1.5 font-mono text-[10px]">
                           ({assignmentType === "VM" ? (opt.ipAddress || "No IP") : (opt.supervisorIp || "No IP")})
                         </span>
                       </div>
@@ -924,7 +924,7 @@ export default function VpnPage() {
                   );
                 })}
                 {((assignmentType === "VM" ? vms : namespaces).length === 0) && (
-                  <div className="text-xs text-slate-400 text-center py-4">No resources available.</div>
+                  <div className="text-xs text-slate-600 text-center py-4">No resources available.</div>
                 )}
               </div>
             </div>

@@ -271,10 +271,10 @@ export default function WorkflowsPage() {
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-2">
-                          <Button variant="ghost" size="icon" onClick={() => handleStartEdit(workflow)}>
+                          <Button variant="ghost" size="icon" aria-label="Edit workflow level" title="Edit level" onClick={() => handleStartEdit(workflow)}>
                             <Edit2 className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
                           </Button>
-                          <Button variant="ghost" size="icon" onClick={() => handleDeleteLevel(workflow.id)}>
+                          <Button variant="ghost" size="icon" aria-label="Delete workflow level" title="Delete level" onClick={() => handleDeleteLevel(workflow.id)}>
                             <Trash2 className="h-4 w-4 text-red-500" />
                           </Button>
                         </div>

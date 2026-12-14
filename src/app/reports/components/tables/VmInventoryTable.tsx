@@ -142,7 +142,7 @@ export function VmInventoryTable({
         return (
           <div className="max-w-[160px] truncate" title={val}>
             {isStandalone ? (
-              <span className="text-slate-400 italic text-xs">{val}</span>
+              <span className="text-slate-600 italic text-xs">{val}</span>
             ) : (
               <span className="font-medium text-slate-800 text-xs">{val}</span>
             )}
@@ -181,7 +181,7 @@ export function VmInventoryTable({
         <div>
           <div className="font-medium text-slate-800 text-xs">{info.getValue() as string}</div>
           {info.row.original.ownerEmail && (
-            <div className="text-[10px] text-slate-400 truncate max-w-[130px]" title={info.row.original.ownerEmail}>
+            <div className="text-[10px] text-slate-600 truncate max-w-[130px]" title={info.row.original.ownerEmail}>
               {info.row.original.ownerEmail}
             </div>
           )}
@@ -208,7 +208,7 @@ export function VmInventoryTable({
       header: "RAM",
       cell: info => {
         const val = info.getValue() as number;
-        if (info.row.original.specMissing) return <span className="text-slate-400 text-xs">—</span>;
+        if (info.row.original.specMissing) return <span className="text-slate-600 text-xs">—</span>;
         return <span className="text-xs font-medium text-slate-800">{autoScaleRam(val)}</span>;
       }
     },
@@ -217,7 +217,7 @@ export function VmInventoryTable({
       header: "Storage",
       cell: info => {
         const val = info.getValue() as number;
-        if (info.row.original.specMissing) return <span className="text-slate-400 text-xs">—</span>;
+        if (info.row.original.specMissing) return <span className="text-slate-600 text-xs">—</span>;
         return <span className="text-xs font-medium text-slate-800">{autoScaleStorage(val)}</span>;
       }
     },
@@ -243,7 +243,7 @@ export function VmInventoryTable({
       header: "Renewal Date",
       cell: info => {
         const val = info.getValue() as string;
-        if (!val) return <span className="text-xs text-slate-400">N/A</span>;
+        if (!val) return <span className="text-xs text-slate-600">N/A</span>;
         return <span className="text-xs text-slate-500">{format(new Date(val), "MMM dd, yyyy")}</span>;
       }
     }
@@ -336,7 +336,7 @@ export function VmInventoryTable({
         <div className="p-4 border-b border-slate-100 bg-slate-50/50 flex flex-col gap-3">
           <div className="flex flex-col md:flex-row justify-between items-center gap-3">
             <div className="relative flex-1 w-full max-w-sm">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600" size={16} />
               <Input
                 placeholder="Search by hostname, IP, system, or owner..."
                 className="pl-9 h-9 border-slate-200 focus-visible:ring-2 focus-visible:ring-indigo-500"

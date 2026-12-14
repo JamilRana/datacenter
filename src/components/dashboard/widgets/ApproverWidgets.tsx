@@ -38,7 +38,7 @@ export function ApproverWidgets({ data }: ApproverWidgetsProps) {
           <Card className="h-full transition-all duration-200 hover:-translate-y-1 hover:shadow-md border-l-4 border-l-amber-500 bg-white dark:bg-slate-900 cursor-pointer">
             <CardContent className="p-5 flex items-center justify-between">
               <div className="space-y-1">
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Pending My Approval</p>
+                <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">Pending My Approval</p>
                 <p className="text-3xl font-black text-slate-900 dark:text-slate-100 group-hover:text-amber-600 transition-colors">
                   {kpis.pendingMyApproval}
                 </p>
@@ -55,13 +55,13 @@ export function ApproverWidgets({ data }: ApproverWidgetsProps) {
         <Card className={`h-full transition-all duration-200 border-l-4 ${kpis.agingRequestsCount > 0 ? "border-l-rose-500" : "border-l-slate-300"} bg-white dark:bg-slate-900`}>
           <CardContent className="p-5 flex items-center justify-between">
             <div className="space-y-1">
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Aging Approvals</p>
+              <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">Aging Approvals</p>
               <p className="text-3xl font-black text-slate-900 dark:text-slate-100">
                 {kpis.agingRequestsCount}
               </p>
               <p className="text-[11px] text-slate-500 font-medium">Waiting over 48 hours for review</p>
             </div>
-            <div className={`p-3 rounded-xl ${kpis.agingRequestsCount > 0 ? "bg-rose-50 dark:bg-rose-950/40 text-rose-600" : "bg-slate-50 text-slate-400"}`}>
+            <div className={`p-3 rounded-xl ${kpis.agingRequestsCount > 0 ? "bg-rose-50 dark:bg-rose-950/40 text-rose-600" : "bg-slate-50 text-slate-600"}`}>
               <AlertTriangle className="h-6 w-6" />
             </div>
           </CardContent>
@@ -71,7 +71,7 @@ export function ApproverWidgets({ data }: ApproverWidgetsProps) {
         <Card className="h-full transition-all duration-200 border-l-4 border-l-orange-500 bg-white dark:bg-slate-900">
           <CardContent className="p-5 flex items-center justify-between">
             <div className="space-y-1">
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Returned for Revision</p>
+              <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">Returned for Revision</p>
               <p className="text-3xl font-black text-slate-900 dark:text-slate-100">
                 {kpis.returnedToRequester}
               </p>
@@ -87,7 +87,7 @@ export function ApproverWidgets({ data }: ApproverWidgetsProps) {
         <Card className="h-full transition-all duration-200 border-l-4 border-l-emerald-500 bg-white dark:bg-slate-900">
           <CardContent className="p-5 flex items-center justify-between">
             <div className="space-y-1">
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Approved This Month</p>
+              <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">Approved This Month</p>
               <p className="text-3xl font-black text-slate-900 dark:text-slate-100">
                 {kpis.recentlyApprovedThisMonth}
               </p>
@@ -117,7 +117,7 @@ export function ApproverWidgets({ data }: ApproverWidgetsProps) {
         </CardHeader>
         <CardContent className="p-4 space-y-3">
           {decisionQueue.length === 0 ? (
-            <div className="p-12 text-center text-slate-400">
+            <div className="p-12 text-center text-slate-600">
               <CheckCircle2 className="h-10 w-10 text-emerald-500 mx-auto mb-2 opacity-80" />
               <p className="font-bold text-slate-700 dark:text-slate-300">Decision Queue Clear</p>
               <p className="text-xs mt-1">You have reviewed all pending requests at your authority level!</p>
@@ -141,7 +141,7 @@ export function ApproverWidgets({ data }: ApproverWidgetsProps) {
                       <Badge variant="secondary" className="text-xs">
                         {item.requestType.replace(/_/g, " ")}
                       </Badge>
-                      <span className="text-xs text-slate-400 font-mono">ID: {item.id.slice(0, 8)}</span>
+                      <span className="text-xs text-slate-600 font-mono">ID: {item.id.slice(0, 8)}</span>
                       {item.hoursWaiting >= 48 && (
                         <Badge variant="destructive" className="text-[10px] animate-pulse">
                           Waiting {item.hoursWaiting}h
@@ -153,17 +153,17 @@ export function ApproverWidgets({ data }: ApproverWidgetsProps) {
 
                     <div className="flex items-center gap-4 text-xs text-slate-500 flex-wrap">
                       <span className="flex items-center gap-1 font-medium text-slate-700 dark:text-slate-300">
-                        <User className="h-3.5 w-3.5 text-slate-400" />
+                        <User className="h-3.5 w-3.5 text-slate-600" />
                         {item.requesterName}
                       </span>
                       {item.requesterOrg && (
                         <span className="flex items-center gap-1">
-                          <Building className="h-3.5 w-3.5 text-slate-400" />
+                          <Building className="h-3.5 w-3.5 text-slate-600" />
                           {item.requesterOrg}
                         </span>
                       )}
                       <span className="flex items-center gap-1">
-                        <Clock className="h-3.5 w-3.5 text-slate-400" />
+                        <Clock className="h-3.5 w-3.5 text-slate-600" />
                         Submitted {formatDistanceToNow(new Date(item.createdAt), { addSuffix: true })}
                       </span>
                     </div>
@@ -224,13 +224,13 @@ export function ApproverWidgets({ data }: ApproverWidgetsProps) {
           </CardHeader>
           <CardContent className="p-4 space-y-2.5">
             {returnedQueue.length === 0 ? (
-              <p className="text-xs text-slate-400 p-6 text-center italic">No requests currently in revision</p>
+              <p className="text-xs text-slate-600 p-6 text-center italic">No requests currently in revision</p>
             ) : (
               returnedQueue.map((item) => (
                 <div key={item.id} className="p-3 rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 text-xs space-y-1">
                   <div className="flex justify-between items-center">
                     <p className="font-bold text-slate-900 dark:text-slate-100">{item.systemName}</p>
-                    <span className="text-[10px] text-slate-400">
+                    <span className="text-[10px] text-slate-600">
                       {formatDistanceToNow(new Date(item.returnedAt), { addSuffix: true })}
                     </span>
                   </div>
@@ -256,13 +256,13 @@ export function ApproverWidgets({ data }: ApproverWidgetsProps) {
           </CardHeader>
           <CardContent className="p-4 space-y-2.5">
             {myRecentDecisions.length === 0 ? (
-              <p className="text-xs text-slate-400 p-6 text-center italic">No decisions logged yet</p>
+              <p className="text-xs text-slate-600 p-6 text-center italic">No decisions logged yet</p>
             ) : (
               myRecentDecisions.map((dec) => (
                 <div key={dec.id} className="flex items-center justify-between p-2.5 rounded-lg border border-slate-100 dark:border-slate-800 text-xs">
                   <div>
                     <p className="font-bold text-slate-900 dark:text-slate-100">{dec.systemName}</p>
-                    <p className="text-[10px] text-slate-400">Level {dec.level} • {dec.requestType.replace(/_/g, " ")}</p>
+                    <p className="text-[10px] text-slate-600">Level {dec.level} • {dec.requestType.replace(/_/g, " ")}</p>
                   </div>
                   <div className="text-right">
                     <Badge 
@@ -277,7 +277,7 @@ export function ApproverWidgets({ data }: ApproverWidgetsProps) {
                       {dec.decision}
                     </Badge>
                     {dec.decidedAt && (
-                      <span className="block text-[9px] text-slate-400 mt-0.5">
+                      <span className="block text-[9px] text-slate-600 mt-0.5">
                         {formatDistanceToNow(new Date(dec.decidedAt), { addSuffix: true })}
                       </span>
                     )}

@@ -170,31 +170,32 @@ export function RequestList({ requests: initialRequests }: RequestListProps) {
                 </td>
                 <td className="px-6 py-4 text-right">
                   <div className="flex justify-end gap-2">
-                    <Link href={`/requests/${req.id}/view`}>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-blue-600">
+                    <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-500 hover:text-blue-600" asChild>
+                      <Link href={`/requests/${req.id}/view`} aria-label="View request details" title="View Request">
                         <Eye className="w-4 h-4" />
-                      </Button>
-                    </Link>
+                      </Link>
+                    </Button>
 
                     {["DRAFT", "RETURNED", "REJECTED"].includes(req.status.toString()) && (
                       <>
-                        <Link href={`/requests/${req.id}/edit`}>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-amber-600" title="Edit Request">
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-500 hover:text-amber-600" asChild>
+                          <Link href={`/requests/${req.id}/edit`} aria-label="Edit request" title="Edit Request">
                             <Edit2 className="w-4 h-4" />
-                          </Button>
-                        </Link>
+                          </Link>
+                        </Button>
                         {req.status.toString() === "DRAFT" && (
                           <>
                             {submittingId === req.id ? (
-                              <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400" disabled>
+                              <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-500" aria-label="Submitting request" disabled>
                                 <Loader2 className="w-4 h-4 animate-spin" />
                               </Button>
                             ) : (
                               <Button 
                                 variant="ghost" 
                                 size="icon" 
-                                className="h-8 w-8 text-slate-400 hover:text-emerald-600"
+                                className="h-8 w-8 text-slate-500 hover:text-emerald-600"
                                 onClick={() => handleSubmitRequest(req.id)}
+                                aria-label="Submit request"
                                 title="Submit Request"
                               >
                                 <Play className="w-4 h-4" />
@@ -203,8 +204,9 @@ export function RequestList({ requests: initialRequests }: RequestListProps) {
                             <Button 
                               variant="ghost" 
                               size="icon" 
-                              className="h-8 w-8 text-slate-400 hover:text-red-600"
+                              className="h-8 w-8 text-slate-500 hover:text-red-600"
                               onClick={() => handleDelete(req.id)}
+                              aria-label="Delete draft"
                               title="Delete Draft"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -214,11 +216,11 @@ export function RequestList({ requests: initialRequests }: RequestListProps) {
                       </>
                     )}
 
-                    <Link href={`/requests/new?copyFrom=${req.id}`}>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-blue-600" title="Clone Request">
+                    <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-500 hover:text-blue-600" asChild>
+                      <Link href={`/requests/new?copyFrom=${req.id}`} aria-label="Clone request" title="Clone Request">
                         <Copy className="w-4 h-4" />
-                      </Button>
-                    </Link>
+                      </Link>
+                    </Button>
                   </div>
                 </td>
               </tr>

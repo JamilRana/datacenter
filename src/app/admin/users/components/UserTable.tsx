@@ -167,10 +167,10 @@ export default function UserTable({ initialUsers, allRoles }: { initialUsers: Us
                 </td>
                 <td className="px-6 py-4 text-right">
                   <div className="flex justify-end gap-1">
-                    <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-blue-600" onClick={() => openEditModal(user)}>
+                    <Button variant="ghost" size="icon" aria-label={`Edit user ${user.name || user.email}`} title="Edit User" className="h-8 w-8 text-slate-500 hover:text-blue-600" onClick={() => openEditModal(user)}>
                       <Pencil className="h-4 w-4" />
                     </Button>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-red-600" onClick={() => openDeleteModal(user)}>
+                    <Button variant="ghost" size="icon" aria-label={`Delete user ${user.name || user.email}`} title="Delete User" className="h-8 w-8 text-slate-500 hover:text-red-600" onClick={() => openDeleteModal(user)}>
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>

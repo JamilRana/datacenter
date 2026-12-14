@@ -9,20 +9,40 @@ const IDLE_TIMEOUT_MS = 10 * 60 * 1000;
 export function IdleTimer() {
   const { data: session } = useSession();
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const lastActivityRef = useRef<number>(Date.now());
+  const isSigningOutRef = useRef(false);
 
   useEffect(() => {
     // Only run idle tracking when user is logged in
-    if (!session?.user) return;
+    if (!session?.user) {
+      isSigningOutRef.current = false;
+      return;
+    }
+
+    lastActivityRef.current = Date.now();
 
     const handleTimeout = () => {
+      if (isSigningOutRef.current) return;
+      isSigningOutRef.current = true;
       signOut({ callbackUrl: "/auth?error=SessionExpired" });
     };
 
-    const resetTimer = () => {
+    const checkAndResetTimer = () => {
+      if (Date.now() - lastActivityRef.current >= IDLE_TIMEOUT_MS) {
+        handleTimeout();
+        return;
+      }
+      lastActivityRef.current = Date.now();
       if (timerRef.current) {
         clearTimeout(timerRef.current);
       }
       timerRef.current = setTimeout(handleTimeout, IDLE_TIMEOUT_MS);
+    };
+
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === "visible" && Date.now() - lastActivityRef.current >= IDLE_TIMEOUT_MS) {
+        handleTimeout();
+      }
     };
 
     const activityEvents = [
@@ -35,19 +55,23 @@ export function IdleTimer() {
     ];
 
     activityEvents.forEach((event) => {
-      window.addEventListener(event, resetTimer, { passive: true });
+      window.addEventListener(event, checkAndResetTimer, { passive: true });
     });
+    window.addEventListener("focus", handleVisibilityOrFocus);
+    document.addEventListener("visibilitychange", handleVisibilityOrFocus);
 
     // Start timer on mount
-    resetTimer();
+    timerRef.current = setTimeout(handleTimeout, IDLE_TIMEOUT_MS);
 
     return () => {
       if (timerRef.current) {
         clearTimeout(timerRef.current);
       }
       activityEvents.forEach((event) => {
-        window.removeEventListener(event, resetTimer);
+        window.removeEventListener(event, checkAndResetTimer);
       });
+      window.removeEventListener("focus", handleVisibilityOrFocus);
+      document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
     };
   }, [session]);
 

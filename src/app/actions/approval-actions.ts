@@ -74,7 +74,9 @@ export async function generateApprovals(
         ? (await tx.request.findUnique({ where: { id: entityId }, select: { systemName: true } }))?.systemName || "New Request"
         : "Customization Request";
 
-      await NotificationService.notifyApprovers(entityId, systemName, 1, entityType);
+      void NotificationService.notifyApprovers(entityId, systemName, 1, entityType).catch((err) =>
+        console.error("[initializeApprovalWorkflow] Failed to notify Level 1 approvers:", err)
+      );
     }
   }
 }
@@ -1198,7 +1200,9 @@ export async function executeRequestWithVmInputs(
   }, { timeout: 30000 });
 
   if (result.success) {
-    await NotificationService.notifyDeployment(requestId, "PROVISIONED");
+    void NotificationService.notifyDeployment(requestId, "PROVISIONED").catch((err) =>
+      console.error("[provisionVms] Failed to notify deployment:", err)
+    );
   }
 
   return result;
@@ -1569,7 +1573,9 @@ export async function provisionVMs(
     );
 
     if (result.success && result.newStatus) {
-      await NotificationService.notifyDeployment(requestId, result.newStatus);
+      void NotificationService.notifyDeployment(requestId, result.newStatus).catch((err) =>
+        console.error("[provisionVmInstance] Failed to notify deployment:", err)
+      );
     }
 
     return result;

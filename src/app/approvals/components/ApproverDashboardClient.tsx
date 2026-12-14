@@ -417,139 +417,116 @@ export function ApproverDashboardClient({
 
   return (
     <div className="space-y-6">
-      {/* Metrics Cards - Different for DCOPS vs Approvers/Admins */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+      {/* Compact Clickable KPI Strip */}
+      <div className="bg-white border border-slate-200 rounded-xl p-1.5 shadow-2xs flex flex-wrap items-center gap-1.5">
         {isDCOps ? (
-          // DCOPS sees: Pending Execution, Partially Executed, Executed, Closed
           <>
             <button
               onClick={() => handleFilterClick("all")}
-              className={`text-left p-4 rounded-xl border transition-all ${statusFilter === "all" || statusFilter === "" ? "ring-2 ring-blue-500 bg-blue-50" : "bg-white border-slate-200 hover:border-slate-300"}`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${statusFilter === "all" || statusFilter === "" ? "bg-slate-900 text-white" : "text-slate-700 hover:bg-slate-100"}`}
             >
-              <p className="text-xs font-medium text-slate-500 uppercase">All Requests</p>
-              <p className="text-2xl font-bold text-slate-900">{clientMetrics.totalVisible || 0}</p>
+              <span className="font-black text-sm">{clientMetrics.totalVisible || 0}</span> All Requests
             </button>
             <button
               onClick={() => handleFilterClick("pending_execution")}
-              className={`text-left p-4 rounded-xl border transition-all ${statusFilter.toLowerCase() === "pending_execution" || statusFilter.toUpperCase() === "APPROVED" ? "ring-2 ring-amber-500 bg-amber-50" : "bg-white border-slate-200 hover:border-slate-300"}`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${statusFilter.toLowerCase() === "pending_execution" || statusFilter.toUpperCase() === "APPROVED" ? "bg-amber-600 text-white" : "text-slate-700 hover:bg-slate-100"}`}
             >
-              <p className="text-xs font-medium text-slate-500 uppercase">Pending Execution</p>
-              <p className="text-2xl font-bold text-slate-900">{(clientMetrics as DCOpsMetrics).pendingExecutionCount || 0}</p>
+              <span className="font-black text-sm">{(clientMetrics as DCOpsMetrics).pendingExecutionCount || 0}</span> Pending Execution
             </button>
             <button
               onClick={() => handleFilterClick("PARTIAL")}
-              className={`text-left p-4 rounded-xl border transition-all ${statusFilter.toUpperCase() === "PARTIAL" || statusFilter.toUpperCase() === "PARTIALLY_PROVISIONED" ? "ring-2 ring-orange-500 bg-orange-50" : "bg-white border-slate-200 hover:border-slate-300"}`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${statusFilter.toUpperCase() === "PARTIAL" || statusFilter.toUpperCase() === "PARTIALLY_PROVISIONED" ? "bg-orange-600 text-white" : "text-slate-700 hover:bg-slate-100"}`}
             >
-              <p className="text-xs font-medium text-slate-500 uppercase">Partial Executed</p>
-              <p className="text-2xl font-bold text-slate-900">{(clientMetrics as DCOpsMetrics).partiallyExecutedCount || 0}</p>
+              <span className="font-black text-sm">{(clientMetrics as DCOpsMetrics).partiallyExecutedCount || 0}</span> Partial
             </button>
             <button
               onClick={() => handleFilterClick("EXECUTED")}
-              className={`text-left p-4 rounded-xl border transition-all ${statusFilter.toUpperCase() === "EXECUTED" || statusFilter.toUpperCase() === "PROVISIONED" ? "ring-2 ring-green-500 bg-green-50" : "bg-white border-slate-200 hover:border-slate-300"}`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${statusFilter.toUpperCase() === "EXECUTED" || statusFilter.toUpperCase() === "PROVISIONED" ? "bg-emerald-700 text-white" : "text-slate-700 hover:bg-slate-100"}`}
             >
-              <p className="text-xs font-medium text-slate-500 uppercase">Executed</p>
-              <p className="text-2xl font-bold text-slate-900">{(clientMetrics as DCOpsMetrics).executedCount || 0}</p>
+              <span className="font-black text-sm">{(clientMetrics as DCOpsMetrics).executedCount || 0}</span> Executed
             </button>
             <button
               onClick={() => handleFilterClick("CLOSED")}
-              className={`text-left p-4 rounded-xl border transition-all ${statusFilter.toUpperCase() === "CLOSED" ? "ring-2 ring-slate-500 bg-slate-50" : "bg-white border-slate-200 hover:border-slate-300"}`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${statusFilter.toUpperCase() === "CLOSED" ? "bg-slate-700 text-white" : "text-slate-700 hover:bg-slate-100"}`}
             >
-              <p className="text-xs font-medium text-slate-500 uppercase">Closed</p>
-              <p className="text-2xl font-bold text-slate-900">{initialRequests.filter(r => r.status === "CLOSED").length}</p>
+              <span className="font-black text-sm">{initialRequests.filter(r => r.status === "CLOSED").length}</span> Closed
             </button>
           </>
         ) : isSpecificApprover ? (
-          // Approvers (even if they also hold ADMIN role): Assigned Queue, All Requests, All Pending, DC Ops Ready, Executed
           <>
             <button
               onClick={() => handleFilterClick(userActionableLevels.length === 1 ? `PENDING_L${userActionableLevels[0]}` : "MY_LEVELS")}
-              className={`text-left p-4 rounded-xl border transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
                 statusFilter === "MY_LEVELS" || (userActionableLevels.length === 1 && statusFilter.toUpperCase() === `PENDING_L${userActionableLevels[0]}`)
-                  ? "ring-2 ring-indigo-500 bg-indigo-50/80 shadow-xs"
-                  : "bg-white border-slate-200 hover:border-slate-300"
+                  ? "bg-indigo-700 text-white"
+                  : "bg-indigo-50 text-indigo-800 hover:bg-indigo-100"
               }`}
             >
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-bold text-indigo-700 uppercase">
-                  My Pending {userActionableLevels.map(l => `L${l}`).join("/")}
-                </p>
-                <Badge className="bg-indigo-100 text-indigo-700 border-none text-[9px] px-1.5 py-0 font-bold">Assigned</Badge>
-              </div>
-              <p className="text-2xl font-bold text-indigo-950 mt-1">{(clientMetrics as ApproverMetrics).myPendingCount || 0}</p>
+              <span className="font-black text-sm">{(clientMetrics as ApproverMetrics).myPendingCount || 0}</span> My Pending {userActionableLevels.map(l => `L${l}`).join("/")}
             </button>
             <button
               onClick={() => handleFilterClick("all")}
-              className={`text-left p-4 rounded-xl border transition-all ${statusFilter === "all" || statusFilter === "" ? "ring-2 ring-blue-500 bg-blue-50" : "bg-white border-slate-200 hover:border-slate-300"}`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${statusFilter === "all" || statusFilter === "" ? "bg-slate-900 text-white" : "text-slate-700 hover:bg-slate-100"}`}
             >
-              <p className="text-xs font-medium text-slate-500 uppercase">All Requests</p>
-              <p className="text-2xl font-bold text-slate-900 mt-1">{clientMetrics.totalVisible || 0}</p>
+              <span className="font-black text-sm">{clientMetrics.totalVisible || 0}</span> All
             </button>
             <button
               onClick={() => handleFilterClick("pending")}
-              className={`text-left p-4 rounded-xl border transition-all ${statusFilter.toLowerCase() === "pending" ? "ring-2 ring-amber-500 bg-amber-50" : "bg-white border-slate-200 hover:border-slate-300"}`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${statusFilter.toLowerCase() === "pending" ? "bg-amber-600 text-white" : "text-slate-700 hover:bg-slate-100"}`}
             >
-              <p className="text-xs font-medium text-slate-500 uppercase">All Pending</p>
-              <p className="text-2xl font-bold text-slate-900 mt-1">{(clientMetrics as ApproverMetrics).pendingCount || 0}</p>
+              <span className="font-black text-sm">{(clientMetrics as ApproverMetrics).pendingCount || 0}</span> Pending
             </button>
             <button
               onClick={() => handleFilterClick("APPROVED")}
-              className={`text-left p-4 rounded-xl border transition-all ${statusFilter.toUpperCase() === "APPROVED" ? "ring-2 ring-emerald-500 bg-emerald-50" : "bg-white border-slate-200 hover:border-slate-300"}`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${statusFilter.toUpperCase() === "APPROVED" ? "bg-emerald-700 text-white" : "text-slate-700 hover:bg-slate-100"}`}
             >
-              <p className="text-xs font-medium text-slate-500 uppercase">DC Ops Ready</p>
-              <p className="text-2xl font-bold text-slate-900 mt-1">{initialRequests.filter(r => r.status === "APPROVED").length}</p>
+              <span className="font-black text-sm">{initialRequests.filter(r => r.status === "APPROVED").length}</span> DC Ops Ready
             </button>
             <button
               onClick={() => handleFilterClick("EXECUTED")}
-              className={`text-left p-4 rounded-xl border transition-all ${statusFilter.toUpperCase() === "EXECUTED" || statusFilter.toUpperCase() === "PROVISIONED" ? "ring-2 ring-blue-500 bg-blue-50" : "bg-white border-slate-200 hover:border-slate-300"}`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${statusFilter.toUpperCase() === "EXECUTED" || statusFilter.toUpperCase() === "PROVISIONED" ? "bg-blue-700 text-white" : "text-slate-700 hover:bg-slate-100"}`}
             >
-              <p className="text-xs font-medium text-slate-500 uppercase">Executed</p>
-              <p className="text-2xl font-bold text-slate-900 mt-1">{(clientMetrics as ApproverMetrics).executedCount || 0}</p>
+              <span className="font-black text-sm">{(clientMetrics as ApproverMetrics).executedCount || 0}</span> Executed
             </button>
           </>
         ) : (
-          // Pure Admin: All Requests, All Pending, DC Ops Ready, Rejected, Executed
           <>
             <button
               onClick={() => handleFilterClick("all")}
-              className={`text-left p-4 rounded-xl border transition-all ${statusFilter === "all" || statusFilter === "" ? "ring-2 ring-blue-500 bg-blue-50" : "bg-white border-slate-200 hover:border-slate-300"}`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${statusFilter === "all" || statusFilter === "" ? "bg-slate-900 text-white" : "text-slate-700 hover:bg-slate-100"}`}
             >
-              <p className="text-xs font-medium text-slate-500 uppercase">All Requests</p>
-              <p className="text-2xl font-bold text-slate-900">{clientMetrics.totalVisible || 0}</p>
+              <span className="font-black text-sm">{clientMetrics.totalVisible || 0}</span> All Requests
             </button>
             <button
               onClick={() => handleFilterClick("pending")}
-              className={`text-left p-4 rounded-xl border transition-all ${statusFilter.toLowerCase() === "pending" ? "ring-2 ring-amber-500 bg-amber-50" : "bg-white border-slate-200 hover:border-slate-300"}`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${statusFilter.toLowerCase() === "pending" ? "bg-amber-600 text-white" : "text-slate-700 hover:bg-slate-100"}`}
             >
-              <p className="text-xs font-medium text-slate-500 uppercase">Pending Approvals</p>
-              <p className="text-2xl font-bold text-slate-900">{(clientMetrics as ApproverMetrics).pendingCount || 0}</p>
+              <span className="font-black text-sm">{(clientMetrics as ApproverMetrics).pendingCount || 0}</span> Pending
             </button>
             <button
               onClick={() => handleFilterClick("APPROVED")}
-              className={`text-left p-4 rounded-xl border transition-all ${statusFilter.toUpperCase() === "APPROVED" ? "ring-2 ring-emerald-500 bg-emerald-50" : "bg-white border-slate-200 hover:border-slate-300"}`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${statusFilter.toUpperCase() === "APPROVED" ? "bg-emerald-700 text-white" : "text-slate-700 hover:bg-slate-100"}`}
             >
-              <p className="text-xs font-medium text-slate-500 uppercase">DC Ops Ready</p>
-              <p className="text-2xl font-bold text-slate-900">{initialRequests.filter(r => r.status === "APPROVED").length}</p>
+              <span className="font-black text-sm">{initialRequests.filter(r => r.status === "APPROVED").length}</span> DC Ops Ready
             </button>
             <button
               onClick={() => handleFilterClick("REJECTED")}
-              className={`text-left p-4 rounded-xl border transition-all ${statusFilter.toUpperCase() === "REJECTED" ? "ring-2 ring-red-500 bg-red-50" : "bg-white border-slate-200 hover:border-slate-300"}`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${statusFilter.toUpperCase() === "REJECTED" ? "bg-red-700 text-white" : "text-slate-700 hover:bg-slate-100"}`}
             >
-              <p className="text-xs font-medium text-slate-500 uppercase">Rejected</p>
-              <p className="text-2xl font-bold text-slate-900">{(clientMetrics as ApproverMetrics).rejectedCount || 0}</p>
+              <span className="font-black text-sm">{(clientMetrics as ApproverMetrics).rejectedCount || 0}</span> Rejected
             </button>
             <button
               onClick={() => handleFilterClick("EXECUTED")}
-              className={`text-left p-4 rounded-xl border transition-all ${statusFilter.toUpperCase() === "EXECUTED" || statusFilter.toUpperCase() === "PROVISIONED" ? "ring-2 ring-blue-500 bg-blue-50" : "bg-white border-slate-200 hover:border-slate-300"}`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${statusFilter.toUpperCase() === "EXECUTED" || statusFilter.toUpperCase() === "PROVISIONED" ? "bg-blue-700 text-white" : "text-slate-700 hover:bg-slate-100"}`}
             >
-              <p className="text-xs font-medium text-slate-500 uppercase">Executed</p>
-              <p className="text-2xl font-bold text-slate-900">{(clientMetrics as ApproverMetrics).executedCount || 0}</p>
+              <span className="font-black text-sm">{(clientMetrics as ApproverMetrics).executedCount || 0}</span> Executed
             </button>
           </>
         )}
       </div>
 
       {showSubdomainTab && (
-        <div className="flex border-b border-slate-200 gap-6 mb-2 overflow-x-auto whitespace-nowrap scrollbar-none">
+        <div className="flex flex-wrap sm:flex-nowrap border-b border-slate-200 gap-4 sm:gap-6 mb-2 overflow-x-auto scrollbar-none">
           <button
             onClick={() => setActiveMainTab("requests")}
             className={`pb-3 text-sm font-bold border-b-2 transition-all shrink-0 ${
@@ -666,7 +643,7 @@ export function ApproverDashboardClient({
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div className="md:col-span-2 space-y-1.5">
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Search Context</p>
+                <p className="text-[10px] font-bold text-slate-600 uppercase tracking-widest ml-1">Search Context</p>
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                   <Input 
@@ -679,8 +656,9 @@ export function ApproverDashboardClient({
               </div>
 
               <div className="space-y-1.5">
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Work Status</p>
+                <p className="text-[10px] font-bold text-slate-600 uppercase tracking-widest ml-1">Work Status</p>
                 <select 
+                  aria-label="Work Status"
                   className="w-full h-11 px-3 py-2 rounded-md border border-slate-100 bg-slate-50/50 text-sm focus:ring-2 focus:ring-blue-500 outline-none shadow-sm"
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
@@ -706,8 +684,9 @@ export function ApproverDashboardClient({
                 </select>
               </div>
               <div className="space-y-1.5">
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Request Type</p>
+                <p className="text-[10px] font-bold text-slate-600 uppercase tracking-widest ml-1">Request Type</p>
                 <select 
+                  aria-label="Request Type"
                   className="w-full h-11 px-3 py-2 rounded-md border border-slate-100 bg-slate-50/50 text-sm focus:ring-2 focus:ring-blue-500 outline-none shadow-sm"
                   value={typeFilter}
                   onChange={(e) => setTypeFilter(e.target.value)}
@@ -737,11 +716,12 @@ export function ApproverDashboardClient({
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2 border-t border-slate-50">
               <div className="flex items-center gap-4">
                 <div className="flex-1 space-y-1">
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Start Date</p>
+                  <p className="text-[10px] font-bold text-slate-600 uppercase tracking-widest">Start Date</p>
                   <div className="relative">
-                    <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+                    <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500 pointer-events-none" />
                     <Input 
                       type="date" 
+                      aria-label="Start Date"
                       className="pl-9 h-10 text-xs bg-slate-50/30 border-slate-100" 
                       value={startDate}
                       onChange={(e) => setStartDate(e.target.value)}
@@ -749,11 +729,12 @@ export function ApproverDashboardClient({
                   </div>
                 </div>
                 <div className="flex-1 space-y-1">
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">End Date</p>
+                  <p className="text-[10px] font-bold text-slate-600 uppercase tracking-widest">End Date</p>
                   <div className="relative">
-                    <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+                    <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500 pointer-events-none" />
                     <Input 
                       type="date" 
+                      aria-label="End Date"
                       className="pl-9 h-10 text-xs bg-slate-50/30 border-slate-100" 
                       value={endDate}
                       onChange={(e) => setEndDate(e.target.value)}
@@ -1002,15 +983,16 @@ export function ApproverDashboardClient({
                           )}
 
                           {/* ✅ View Details - Always visible */}
-                          <Link href={`/approvals/${req.id}?type=${isCustomization ? 'customization' : 'request'}`}>
-                            <Button 
-                              variant="ghost" 
-                              size="icon" 
-                              className="h-9 w-9 text-slate-400 hover:text-blue-600 hover:bg-blue-50"
-                            >
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-9 w-9 text-slate-500 hover:text-blue-600 hover:bg-blue-50"
+                            asChild
+                          >
+                            <Link href={`/approvals/${req.id}?type=${isCustomization ? 'customization' : 'request'}`} aria-label="View approval details" title="View Details">
                               <Eye className="h-4 w-4" />
-                            </Button>
-                          </Link>
+                            </Link>
+                          </Button>
                         </div>
 
                         {/* ✅ INLINE COMMENT INPUT - For Reject/Return/Forward actions */}
@@ -1026,6 +1008,7 @@ export function ApproverDashboardClient({
                                   <div className="mb-2 flex items-center gap-2">
                                     <label className="text-xs font-medium text-slate-600">Forward to Level:</label>
                                     <select
+                                      aria-label="Forward to Level"
                                       className="h-8 px-2 text-sm border border-slate-200 rounded bg-white"
                                       value={forwardLevel || (requestLevel || 0) + 1}
                                       onChange={(e) => setForwardLevel(parseInt(e.target.value, 10))}
@@ -1138,6 +1121,7 @@ export function ApproverDashboardClient({
               <div className="flex items-center gap-1.5 text-xs text-slate-500">
                 <span>Per page:</span>
                 <select
+                  aria-label="Requests per page"
                   value={pageSize}
                   onChange={(e) => {
                     setPageSize(Number(e.target.value));

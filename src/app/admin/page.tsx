@@ -45,7 +45,7 @@ export default async function AdminDashboardPage() {
   // Color mapping for role badges
   const roleColors: Record<string, string> = {
     ADMIN: "bg-rose-50 text-rose-700 border-rose-200",
-    DC_OPS: "bg-purple-50 text-purple-700 border-purple-200",
+    DC_OPS: "bg-slate-100 text-slate-700 border-slate-300",
     APPROVER_L1: "bg-amber-50 text-amber-700 border-amber-200",
     APPROVER_L2: "bg-amber-50 text-amber-700 border-amber-200",
     APPROVER_L3: "bg-amber-50 text-amber-700 border-amber-200",
@@ -242,7 +242,7 @@ export default async function AdminDashboardPage() {
                     {metrics.summary.audits24h}
                   </p>
                 </div>
-                <div className="h-10 w-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center flex-shrink-0">
+                <div className="h-10 w-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center flex-shrink-0">
                   <Activity className="h-5 w-5" />
                 </div>
               </div>
@@ -511,7 +511,7 @@ export default async function AdminDashboardPage() {
                 className="group p-4 rounded-xl bg-white border border-slate-200/80 shadow-xs hover:border-indigo-300 hover:shadow-md transition-all flex flex-col justify-between space-y-3"
               >
                 <div className="flex items-center justify-between">
-                  <div className="h-9 w-9 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center group-hover:bg-purple-600 group-hover:text-white transition-colors">
+                  <div className="h-9 w-9 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-colors">
                     <ScrollText className="h-4 w-4" />
                   </div>
                   <Badge variant="outline" className="text-[10px] bg-slate-50 text-slate-600 font-bold">
@@ -519,7 +519,7 @@ export default async function AdminDashboardPage() {
                   </Badge>
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-slate-900 group-hover:text-purple-600 transition-colors">
+                  <h4 className="text-xs font-bold text-slate-900 group-hover:text-blue-700 transition-colors">
                     Audit Log Vault
                   </h4>
                   <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-2">
@@ -628,7 +628,7 @@ export default async function AdminDashboardPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <CardTitle className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <Activity className="h-4 w-4 text-purple-600" />
+                <Activity className="h-4 w-4 text-blue-700" />
                 Live Security & Audit Pulse
               </CardTitle>
               <CardDescription className="text-xs text-slate-500">

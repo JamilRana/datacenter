@@ -364,13 +364,13 @@ export async function createRequest(formData: FormData) {
 
     // Notify assigned requester if created by developer
     if (isDeveloper && assignedRequesterId) {
-      await NotificationService.notifyRequester(
+      void NotificationService.notifyRequester(
         assignedRequesterId,
         newCreatedRequest.systemName,
         "ASSIGNED_BY_DEV",
         newCreatedRequest.id,
         `Developer "${session.user.name}" created a request draft for "${newCreatedRequest.systemName}" and assigned it to you.`
-      );
+      ).catch((err) => console.error("[createRequest] Failed to notify assigned requester:", err));
     }
 
     return newCreatedRequest;
@@ -924,12 +924,12 @@ export async function submitRequest(requestId: string) {
 
   // Post-commit: Notify Level 1 approvers
   if (updated && updated.status === RequestStatus.PENDING_L1) {
-    await NotificationService.notifyApprovers(
+    void NotificationService.notifyApprovers(
       requestId,
       updated.systemName,
       1,
       "REQUEST"
-    );
+    ).catch((err) => console.error("[submitRequest] Failed to notify Level 1 approvers:", err));
   }
 
   revalidatePath(`/requests/${requestId}`);

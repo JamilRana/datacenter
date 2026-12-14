@@ -12,7 +12,9 @@ import { isAdmin } from "@/lib/utils";
 import {
   normalizeSystemName,
   formatSystemName,
+  deriveCanonicalSystemName,
   resolveVmSystemName,
+  resolveK8sSystemName,
   getDisplaySystemName,
   systemNameFilter
 } from "@/lib/system-utils";
@@ -32,6 +34,7 @@ export interface UserVmStats {
 export interface SystemSummary {
   systemName: string;
   totalVms: number;
+  totalNamespaces: number;
   environments: Record<string, number>;
 }
 
@@ -136,17 +139,46 @@ export async function getSystemSummary(): Promise<SystemSummary[]> {
   const userId = session.user.id;
   const isSuperUser = hasRole(session.user.roles, ROLES.ADMIN) || hasRole(session.user.roles, ROLES.DCOPS);
 
-  const vms = await prisma.vmInstance.findMany({
-    where: isSuperUser ? {} : { ownerId: userId },
-    select: {
-      id: true,
-      systemName: true,
-      environment: true,
-      request: { select: { systemName: true, environment: true } },
-    },
-  });
+  const [vms, namespaces] = await Promise.all([
+    prisma.vmInstance.findMany({
+      where: isSuperUser ? {} : { ownerId: userId },
+      select: {
+        id: true,
+        systemName: true,
+        environment: true,
+        request: { select: { systemName: true, environment: true } },
+      },
+    }),
+    prisma.k8sNamespace.findMany({
+      where: isSuperUser
+        ? {}
+        : {
+            OR: [
+              { clusters: { some: { request: { requesterId: userId } } } },
+              { requests: { some: { requesterId: userId, status: "PROVISIONED" } } },
+            ],
+          },
+      select: {
+        id: true,
+        requests: {
+          select: { systemName: true, environment: true },
+          orderBy: { createdAt: "desc" },
+          take: 1,
+        },
+        clusters: {
+          select: {
+            request: { select: { systemName: true, environment: true } },
+          },
+          take: 1,
+        },
+      },
+    }),
+  ]);
 
-  const systemMap = new Map<string, { displayName: string; count: number; envs: Record<string, number> }>();
+  const systemMap = new Map<
+    string,
+    { displayName: string; vmCount: number; nsCount: number; envs: Record<string, number> }
+  >();
 
   for (const vm of vms) {
     const raw = resolveVmSystemName(vm);
@@ -154,19 +186,39 @@ export async function getSystemSummary(): Promise<SystemSummary[]> {
     const displayName = raw ? formatSystemName(raw) : "Standalone / Unassigned";
 
     if (!systemMap.has(normalized)) {
-      systemMap.set(normalized, { displayName, count: 0, envs: {} });
+      systemMap.set(normalized, { displayName, vmCount: 0, nsCount: 0, envs: {} });
     }
 
     const entry = systemMap.get(normalized)!;
-    entry.count += 1;
+    entry.vmCount += 1;
 
     const env = vm.environment || "UNKNOWN";
     entry.envs[env] = (entry.envs[env] || 0) + 1;
   }
 
+  for (const ns of namespaces) {
+    const raw = ns.requests?.[0]?.systemName || ns.clusters?.[0]?.request?.systemName || null;
+    const normalized = normalizeSystemName(raw) || "__unassigned__";
+    const displayName = raw ? formatSystemName(raw) : "Standalone / Unassigned";
+
+    if (!systemMap.has(normalized)) {
+      systemMap.set(normalized, { displayName, vmCount: 0, nsCount: 0, envs: {} });
+    }
+
+    const entry = systemMap.get(normalized)!;
+    entry.nsCount += 1;
+
+    const env =
+      ns.requests?.[0]?.environment ||
+      ns.clusters?.[0]?.request?.environment ||
+      "UNKNOWN";
+    entry.envs[env] = (entry.envs[env] || 0) + 1;
+  }
+
   return Array.from(systemMap.values()).map((data) => ({
     systemName: data.displayName,
-    totalVms: data.count,
+    totalVms: data.vmCount,
+    totalNamespaces: data.nsCount,
     environments: data.envs,
   }));
 }
@@ -473,31 +525,49 @@ export async function renameEntireSystem(oldSystemName: string, newSystemName: s
     if (!session?.user?.id) throw new Error("Unauthorized");
 
     const userId = session.user.id;
-    const isAdminUser = hasRole(session.user.roles, ROLES.ADMIN);
+    const isAdminUser = isAdmin(session.user.roles);
 
     const cleanOld = formatSystemName(oldSystemName);
     const cleanNew = formatSystemName(newSystemName);
     if (!cleanOld || !cleanNew) throw new Error("Both old and new system names are required");
 
-    const vmsInSystem = await prisma.vmInstance.findMany({
-      where: systemNameFilter(cleanOld),
-      select: { id: true, ownerId: true },
-    });
+    const [vmsInSystem, reqsInSystem] = await Promise.all([
+      prisma.vmInstance.findMany({
+        where: systemNameFilter(cleanOld),
+        select: { id: true, ownerId: true },
+      }),
+      prisma.request.findMany({
+        where: { systemName: { equals: cleanOld, mode: "insensitive" } },
+        select: { id: true, requesterId: true },
+      }),
+    ]);
 
-    if (vmsInSystem.length === 0) throw new Error("No VMs found in this system");
+    if (vmsInSystem.length === 0 && reqsInSystem.length === 0) {
+      throw new Error("No VMs or namespaces found in this system");
+    }
 
     if (!isAdminUser) {
-      const hasOtherOwners = vmsInSystem.some((v) => v.ownerId !== userId);
-      if (hasOtherOwners) {
+      const hasOtherVmOwners = vmsInSystem.some((v) => v.ownerId !== userId);
+      const hasOtherReqOwners = reqsInSystem.some((r) => r.requesterId !== userId);
+      if (hasOtherVmOwners || hasOtherReqOwners) {
         throw new Error("Only an administrator can rename a shared or multi-owner system");
       }
     }
 
     await prisma.$transaction(async (tx: any) => {
-      await tx.vmInstance.updateMany({
-        where: systemNameFilter(cleanOld),
-        data: { systemName: cleanNew },
-      });
+      if (vmsInSystem.length > 0) {
+        await tx.vmInstance.updateMany({
+          where: { id: { in: vmsInSystem.map((v) => v.id) } },
+          data: { systemName: cleanNew },
+        });
+      }
+
+      if (reqsInSystem.length > 0) {
+        await tx.request.updateMany({
+          where: { id: { in: reqsInSystem.map((r) => r.id) } },
+          data: { systemName: cleanNew },
+        });
+      }
 
       await tx.auditLog.create({
         data: {
@@ -509,18 +579,271 @@ export async function renameEntireSystem(oldSystemName: string, newSystemName: s
             oldName: cleanOld,
             newName: cleanNew,
             affectedVmCount: vmsInSystem.length,
+            affectedRequestCount: reqsInSystem.length,
           }),
         },
       });
     });
 
     revalidatePath(`/inventory/vms`);
+    revalidatePath(`/inventory`);
     revalidatePath(`/my-vms`);
-    return { success: true, affectedCount: vmsInSystem.length };
+    return { success: true, affectedCount: vmsInSystem.length + reqsInSystem.length };
   } catch (error) {
     console.error("Error renaming system:", error);
     throw error;
   }
+}
+
+export async function deleteSystemName(systemName: string) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.id) throw new Error("Unauthorized");
+  if (!isAdmin(session.user.roles)) {
+    throw new Error("Only administrators or DC Ops can delete/unassign a system");
+  }
+
+  const clean = formatSystemName(systemName);
+  if (!clean) throw new Error("System name is required");
+
+  const [vmsInSystem, reqsInSystem] = await Promise.all([
+    prisma.vmInstance.findMany({
+      where: systemNameFilter(clean),
+      select: { id: true },
+    }),
+    prisma.request.findMany({
+      where: { systemName: { equals: clean, mode: "insensitive" } },
+      select: { id: true },
+    }),
+  ]);
+
+  await prisma.$transaction(async (tx: any) => {
+    if (vmsInSystem.length > 0) {
+      await tx.vmInstance.updateMany({
+        where: { id: { in: vmsInSystem.map((v) => v.id) } },
+        data: { systemName: null },
+      });
+    }
+    if (reqsInSystem.length > 0) {
+      await tx.request.updateMany({
+        where: { id: { in: reqsInSystem.map((r) => r.id) } },
+        data: { systemName: "" },
+      });
+    }
+    await tx.auditLog.create({
+      data: {
+        actorId: session.user.id,
+        action: "DELETE_SYSTEM_NAME",
+        entityType: "SYSTEM",
+        entityId: clean,
+        details: JSON.stringify({
+          systemName: clean,
+          unassignedVmCount: vmsInSystem.length,
+          unassignedRequestCount: reqsInSystem.length,
+        }),
+      },
+    });
+  });
+
+  revalidatePath(`/inventory/vms`);
+  revalidatePath(`/inventory`);
+  revalidatePath(`/my-vms`);
+  return { success: true };
+}
+
+export async function getSystemAssignableResources() {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.id) throw new Error("Unauthorized");
+
+  const isMgmt = isAdmin(session.user.roles);
+
+  const [vms, namespaces] = await Promise.all([
+    prisma.vmInstance.findMany({
+      where: isMgmt ? {} : { ownerId: session.user.id },
+      select: {
+        id: true,
+        hostname: true,
+        ipAddress: true,
+        status: true,
+        systemName: true,
+        request: { select: { systemName: true } },
+      },
+      orderBy: { hostname: "asc" },
+    }),
+    prisma.k8sNamespace.findMany({
+      where: isMgmt
+        ? {}
+        : {
+            OR: [
+              { clusters: { some: { request: { requesterId: session.user.id } } } },
+              { requests: { some: { requesterId: session.user.id } } },
+            ],
+          },
+      select: {
+        id: true,
+        name: true,
+        supervisorIp: true,
+        requests: {
+          select: { id: true, systemName: true, projectName: true },
+          orderBy: { createdAt: "desc" },
+        },
+        clusters: {
+          select: {
+            request: { select: { id: true, systemName: true, projectName: true } },
+          },
+        },
+      },
+      orderBy: { name: "asc" },
+    }),
+  ]);
+
+  return {
+    vms: vms.map((vm) => ({
+      id: vm.id,
+      hostname: vm.hostname || "Unnamed VM",
+      ipAddress: vm.ipAddress || "No IP",
+      status: vm.status,
+      systemName: resolveVmSystemName(vm) || null,
+    })),
+    namespaces: namespaces.map((ns) => {
+      const hasLinkedRequest =
+        ns.requests.length > 0 || ns.clusters.some((c) => Boolean(c.request?.id));
+      return {
+        id: ns.id,
+        name: ns.name,
+        supervisorIp: ns.supervisorIp,
+        systemName: resolveK8sSystemName(ns) || null,
+        hasLinkedRequest,
+      };
+    }),
+  };
+}
+
+export async function saveSystemWithResources(params: {
+  originalSystemName?: string | null;
+  systemName: string;
+  vmIds: string[];
+  namespaceIds: string[];
+}) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.id) throw new Error("Unauthorized");
+  if (!isAdmin(session.user.roles)) {
+    throw new Error("Only administrators or DC Ops can manage systems");
+  }
+
+  const cleanNew = formatSystemName(params.systemName);
+  if (!cleanNew) throw new Error("System name is required");
+
+  const cleanOriginal = params.originalSystemName
+    ? formatSystemName(params.originalSystemName)
+    : null;
+
+  await prisma.$transaction(async (tx: any) => {
+    // 1. If editing an existing system, unassign VMs & requests removed from it
+    if (cleanOriginal) {
+      const prevVms = await tx.vmInstance.findMany({
+        where: systemNameFilter(cleanOriginal),
+        select: { id: true, requestId: true },
+      });
+      const removedVmIds = prevVms
+        .filter((v: any) => !params.vmIds.includes(v.id))
+        .map((v: any) => v.id);
+
+      if (removedVmIds.length > 0) {
+        await tx.vmInstance.updateMany({
+          where: { id: { in: removedVmIds } },
+          data: { systemName: null },
+        });
+      }
+
+      const prevReqs = await tx.request.findMany({
+        where: { systemName: { equals: cleanOriginal, mode: "insensitive" } },
+        select: {
+          id: true,
+          existingNamespaceId: true,
+          k8sClusters: { select: { namespaceId: true } },
+        },
+      });
+
+      const removedReqIds = prevReqs
+        .filter((r: any) => {
+          const nsIds = [
+            ...(r.existingNamespaceId ? [r.existingNamespaceId] : []),
+            ...(r.k8sClusters || []).map((c: any) => c.namespaceId),
+          ];
+          // If it's a K8s request and none of its namespaces remain selected, unassign
+          if (nsIds.length > 0) {
+            return !nsIds.some((nid: string) => params.namespaceIds.includes(nid));
+          }
+          // Otherwise check if any remaining VM points to this request
+          const remainingVmStillUsesReq = prevVms.some(
+            (v: any) => v.requestId === r.id && params.vmIds.includes(v.id)
+          );
+          return !remainingVmStillUsesReq;
+        })
+        .map((r: any) => r.id);
+
+      if (removedReqIds.length > 0) {
+        await tx.request.updateMany({
+          where: { id: { in: removedReqIds } },
+          data: { systemName: "" },
+        });
+      }
+    }
+
+    // 2. Assign selected VMs
+    if (params.vmIds.length > 0) {
+      await tx.vmInstance.updateMany({
+        where: { id: { in: params.vmIds } },
+        data: { systemName: cleanNew },
+      });
+    }
+
+    // 3. Assign selected K8s namespaces (via their linked requests)
+    if (params.namespaceIds.length > 0) {
+      const selectedNamespaces = await tx.k8sNamespace.findMany({
+        where: { id: { in: params.namespaceIds } },
+        select: {
+          requests: { select: { id: true } },
+          clusters: { select: { requestId: true } },
+        },
+      });
+
+      const reqIds = new Set<string>();
+      for (const ns of selectedNamespaces) {
+        for (const r of ns.requests || []) reqIds.add(r.id);
+        for (const c of ns.clusters || []) {
+          if (c.requestId) reqIds.add(c.requestId);
+        }
+      }
+
+      if (reqIds.size > 0) {
+        await tx.request.updateMany({
+          where: { id: { in: Array.from(reqIds) } },
+          data: { systemName: cleanNew },
+        });
+      }
+    }
+
+    await tx.auditLog.create({
+      data: {
+        actorId: session.user.id,
+        action: cleanOriginal ? "UPDATE_SYSTEM" : "CREATE_SYSTEM",
+        entityType: "SYSTEM",
+        entityId: cleanNew,
+        details: JSON.stringify({
+          originalSystemName: cleanOriginal,
+          systemName: cleanNew,
+          vmCount: params.vmIds.length,
+          namespaceCount: params.namespaceIds.length,
+        }),
+      },
+    });
+  });
+
+  revalidatePath(`/inventory/vms`);
+  revalidatePath(`/inventory`);
+  revalidatePath(`/my-vms`);
+  return { success: true };
 }
 
 export async function getUserExistingSystems(options?: {
@@ -923,6 +1246,8 @@ export interface SystemFleetSummaryRow {
   suspendedVmCount: number;
   retiredVmCount: number;
   totalVmCount: number;
+  namespaceCount: number;
+  k8sNodeCount: number;
   totalVcpu: number;
   totalRamGb: number;
   totalStorageGb: number;
@@ -939,22 +1264,61 @@ export async function getSystemFleetSummaries(): Promise<SystemFleetSummaryRow[]
 
   const isMgmt = isAdmin(session.user.roles);
 
-  const vms = await prisma.vmInstance.findMany({
-    where: isMgmt ? {} : { ownerId: session.user.id },
-    include: {
-      currentSpec: true,
-      owner: { select: { id: true, name: true, email: true } },
-      request: { select: { systemName: true, environment: true } },
-    },
-  });
+  const [vms, namespaces] = await Promise.all([
+    prisma.vmInstance.findMany({
+      where: isMgmt ? {} : { ownerId: session.user.id },
+      include: {
+        currentSpec: true,
+        owner: { select: { id: true, name: true, email: true } },
+        request: { select: { systemName: true, environment: true } },
+      },
+    }),
+    prisma.k8sNamespace.findMany({
+      where: isMgmt
+        ? {}
+        : {
+            OR: [
+              { clusters: { some: { request: { requesterId: session.user.id } } } },
+              { requests: { some: { requesterId: session.user.id } } },
+            ],
+          },
+      include: {
+        subdomains: { select: { subdomain: true } },
+        requests: {
+          select: {
+            systemName: true,
+            projectName: true,
+            environment: true,
+            requester: { select: { id: true, name: true, email: true } },
+          },
+          orderBy: { createdAt: "desc" },
+        },
+        clusters: {
+          include: {
+            request: {
+              select: {
+                systemName: true,
+                projectName: true,
+                environment: true,
+                requester: { select: { id: true, name: true, email: true } },
+              },
+            },
+            nodeGroups: {
+              include: { nodes: true },
+            },
+          },
+        },
+      },
+    }),
+  ]);
 
   const map = new Map<string, SystemFleetSummaryRow>();
 
-  for (const vm of vms) {
-    const raw = resolveVmSystemName(vm);
-    const isStandalone = !raw || !raw.trim();
-    const key = isStandalone ? "__STANDALONE__" : normalizeSystemName(raw);
-    const displayName = isStandalone ? "Standalone / Unassigned" : formatSystemName(raw);
+  const getOrCreateEntry = (rawSystem: string | null | undefined) => {
+    const canonical = deriveCanonicalSystemName(rawSystem);
+    const isStandalone = !canonical;
+    const key = isStandalone ? "__STANDALONE__" : normalizeSystemName(canonical);
+    const displayName = isStandalone ? "Unassigned" : formatSystemName(canonical);
 
     if (!map.has(key)) {
       map.set(key, {
@@ -965,6 +1329,8 @@ export async function getSystemFleetSummaries(): Promise<SystemFleetSummaryRow[]
         suspendedVmCount: 0,
         retiredVmCount: 0,
         totalVmCount: 0,
+        namespaceCount: 0,
+        k8sNodeCount: 0,
         totalVcpu: 0,
         totalRamGb: 0,
         totalStorageGb: 0,
@@ -972,8 +1338,11 @@ export async function getSystemFleetSummaries(): Promise<SystemFleetSummaryRow[]
         hostnames: [],
       });
     }
+    return map.get(key)!;
+  };
 
-    const entry = map.get(key)!;
+  for (const vm of vms) {
+    const entry = getOrCreateEntry(resolveVmSystemName(vm));
     entry.totalVmCount += 1;
 
     if (vm.status === "ACTIVE") {
@@ -996,7 +1365,7 @@ export async function getSystemFleetSummaries(): Promise<SystemFleetSummaryRow[]
       entry.environments.push(String(env));
     }
 
-    if (vm.owner && !entry.owners.some(o => o.email === vm.owner!.email)) {
+    if (vm.owner && !entry.owners.some((o) => o.email === vm.owner!.email)) {
       entry.owners.push({
         id: vm.owner.id,
         name: vm.owner.name || vm.owner.email,
@@ -1005,10 +1374,395 @@ export async function getSystemFleetSummaries(): Promise<SystemFleetSummaryRow[]
     }
   }
 
+  for (const ns of namespaces) {
+    const entry = getOrCreateEntry(resolveK8sSystemName(ns));
+    entry.namespaceCount += 1;
+
+    for (const cluster of ns.clusters || []) {
+      for (const ng of cluster.nodeGroups || []) {
+        const count = ng.nodes?.length || ng.nodeCount || 0;
+        entry.k8sNodeCount += count;
+        entry.totalVcpu += (ng.vcpu || 0) * count;
+        entry.totalRamGb += (ng.ramGb || 0) * count;
+        entry.totalStorageGb += (ng.storageGb || 0) * count;
+      }
+
+      const clusterEnv = cluster.request?.environment;
+      if (clusterEnv && !entry.environments.includes(String(clusterEnv))) {
+        entry.environments.push(String(clusterEnv));
+      }
+
+      const clusterOwner = cluster.request?.requester;
+      if (clusterOwner && !entry.owners.some((o) => o.email === clusterOwner.email)) {
+        entry.owners.push({
+          id: clusterOwner.id,
+          name: clusterOwner.name || clusterOwner.email,
+          email: clusterOwner.email,
+        });
+      }
+    }
+
+    for (const req of ns.requests || []) {
+      if (req.environment && !entry.environments.includes(String(req.environment))) {
+        entry.environments.push(String(req.environment));
+      }
+      if (req.requester && !entry.owners.some((o) => o.email === req.requester!.email)) {
+        entry.owners.push({
+          id: req.requester.id,
+          name: req.requester.name || req.requester.email,
+          email: req.requester.email,
+        });
+      }
+    }
+  }
+
   return Array.from(map.values()).sort((a, b) => {
     if (a.isStandalone && !b.isStandalone) return 1;
     if (!a.isStandalone && b.isStandalone) return -1;
-    if (b.activeVmCount !== a.activeVmCount) return b.activeVmCount - a.activeVmCount;
+    const totalA = a.activeVmCount + a.namespaceCount;
+    const totalB = b.activeVmCount + b.namespaceCount;
+    if (totalB !== totalA) return totalB - totalA;
+    return a.systemName.localeCompare(b.systemName);
+  });
+}
+
+export interface UnifiedSystemVmItem {
+  id: string;
+  hostname: string;
+  ipAddress: string | null;
+  publicIpAddress: string | null;
+  subdomain: string | null;
+  environment: string | null;
+  status: string;
+  osName: string | null;
+  vcpu: number;
+  ramGb: number;
+  storageGb: number;
+  ownerName: string | null;
+  ownerEmail: string | null;
+  isDuplicateIp: boolean;
+  isLegacyPublicIp: boolean;
+}
+
+export interface UnifiedSystemK8sNodeItem {
+  id: string;
+  name: string;
+  role: string;
+  ipAddress: string | null;
+  externalIp: string | null;
+  subdomain: string | null;
+  subdomainStatus: string;
+  isDuplicateIp: boolean;
+}
+
+export interface UnifiedSystemNamespaceItem {
+  id: string;
+  name: string;
+  supervisorIp: string;
+  subdomains: string[];
+  clusterCount: number;
+  nodeCount: number;
+  vcpu: number;
+  ramGb: number;
+  storageGb: number;
+  environment: string | null;
+  ownerName: string | null;
+  nodes: UnifiedSystemK8sNodeItem[];
+  clusters: {
+    id: string;
+    clusterName: string;
+    totalSpaceGb?: number | null;
+    request?: { systemName?: string | null; projectName?: string | null } | null;
+  }[];
+}
+
+export interface UnifiedSystemRow {
+  key: string;
+  systemName: string;
+  isUnassigned: boolean;
+  owners: { id: string; name: string; email: string }[];
+  activeVmCount: number;
+  suspendedVmCount: number;
+  retiredVmCount: number;
+  totalVmCount: number;
+  namespaceCount: number;
+  k8sNodeCount: number;
+  totalVcpu: number;
+  totalRamGb: number;
+  totalStorageGb: number;
+  vms: UnifiedSystemVmItem[];
+  namespaces: UnifiedSystemNamespaceItem[];
+}
+
+function isPublicIpv4(ip?: string | null): boolean {
+  if (!ip) return false;
+  const parts = ip.trim().split(".").map(Number);
+  if (parts.length !== 4 || parts.some((n) => isNaN(n) || n < 0 || n > 255)) return false;
+  const [a, b] = parts;
+  if (a === 10 || a === 127 || a === 0) return false;
+  if (a === 172 && b >= 16 && b <= 31) return false;
+  if (a === 192 && b === 168) return false;
+  if (a === 100 && b >= 64 && b <= 127) return false;
+  return true;
+}
+
+export async function getUnifiedSystemInventory(): Promise<UnifiedSystemRow[]> {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.id) throw new Error("Unauthorized");
+
+  const isMgmt = isAdmin(session.user.roles);
+
+  const [vms, namespaces] = await Promise.all([
+    prisma.vmInstance.findMany({
+      where: isMgmt ? {} : { ownerId: session.user.id },
+      include: {
+        currentSpec: {
+          select: { vcpu: true, ramGb: true, storageGb: true, osName: true, osVersion: true },
+        },
+        owner: { select: { id: true, name: true, email: true } },
+        request: { select: { systemName: true, environment: true } },
+      },
+      orderBy: { hostname: "asc" },
+    }),
+    prisma.k8sNamespace.findMany({
+      where: isMgmt
+        ? {}
+        : {
+            OR: [
+              { clusters: { some: { request: { requesterId: session.user.id } } } },
+              { requests: { some: { requesterId: session.user.id } } },
+            ],
+          },
+      include: {
+        subdomains: { select: { subdomain: true } },
+        requests: {
+          select: {
+            systemName: true,
+            projectName: true,
+            environment: true,
+            requester: { select: { id: true, name: true, email: true } },
+          },
+          orderBy: { createdAt: "desc" },
+        },
+        clusters: {
+          include: {
+            request: {
+              select: {
+                systemName: true,
+                projectName: true,
+                environment: true,
+                requester: { select: { id: true, name: true, email: true } },
+              },
+            },
+            nodeGroups: {
+              include: { nodes: true },
+            },
+          },
+        },
+      },
+      orderBy: { name: "asc" },
+    }),
+  ]);
+
+  const ipCounts = new Map<string, number>();
+  for (const vm of vms) {
+    if (vm.status === "ACTIVE" && vm.ipAddress?.trim()) {
+      const ip = vm.ipAddress.trim();
+      ipCounts.set(ip, (ipCounts.get(ip) || 0) + 1);
+    }
+  }
+  for (const ns of namespaces) {
+    for (const cluster of ns.clusters || []) {
+      for (const ng of cluster.nodeGroups || []) {
+        for (const node of ng.nodes || []) {
+          const ip = node.ipAddress?.trim();
+          if (ip) {
+            ipCounts.set(ip, (ipCounts.get(ip) || 0) + 1);
+          }
+        }
+      }
+    }
+  }
+
+  const map = new Map<string, UnifiedSystemRow>();
+
+  const getOrCreate = (rawSystem: string | null | undefined) => {
+    const canonical = deriveCanonicalSystemName(rawSystem);
+    const isUnassigned = !canonical;
+    const key = isUnassigned ? "__UNASSIGNED__" : normalizeSystemName(canonical);
+    const displayName = isUnassigned ? "Unassigned" : formatSystemName(canonical);
+
+    if (!map.has(key)) {
+      map.set(key, {
+        key,
+        systemName: displayName,
+        isUnassigned,
+        owners: [],
+        activeVmCount: 0,
+        suspendedVmCount: 0,
+        retiredVmCount: 0,
+        totalVmCount: 0,
+        namespaceCount: 0,
+        k8sNodeCount: 0,
+        totalVcpu: 0,
+        totalRamGb: 0,
+        totalStorageGb: 0,
+        vms: [],
+        namespaces: [],
+      });
+    }
+    return map.get(key)!;
+  };
+
+  for (const vm of vms) {
+    const entry = getOrCreate(resolveVmSystemName(vm));
+    entry.totalVmCount += 1;
+
+    const vcpu = vm.currentSpec?.vcpu || 0;
+    const ramGb = vm.currentSpec?.ramGb || 0;
+    const storageGb = vm.currentSpec?.storageGb || 0;
+
+    if (vm.status === "ACTIVE") {
+      entry.activeVmCount += 1;
+      entry.totalVcpu += vcpu;
+      entry.totalRamGb += ramGb;
+      entry.totalStorageGb += storageGb;
+    } else if (vm.status === "SUSPENDED") {
+      entry.suspendedVmCount += 1;
+    } else if (vm.status === "RETIRED") {
+      entry.retiredVmCount += 1;
+    }
+
+    if (vm.owner && !entry.owners.some((o) => o.email === vm.owner!.email)) {
+      entry.owners.push({
+        id: vm.owner.id,
+        name: vm.owner.name || vm.owner.email,
+        email: vm.owner.email,
+      });
+    }
+
+    const osLabel = [vm.currentSpec?.osName, vm.currentSpec?.osVersion].filter(Boolean).join(" ").trim() || null;
+    const ip = vm.ipAddress?.trim() || null;
+    const pubIp = vm.publicIpAddress?.trim() || null;
+    const isDuplicateIp = Boolean(ip && vm.status === "ACTIVE" && (ipCounts.get(ip) || 0) > 1);
+    const hasPublicIp = isPublicIpv4(ip) || isPublicIpv4(pubIp);
+    const isLegacyOs = /2008/i.test(`${osLabel || ""} ${vm.hostname || ""}`);
+
+    entry.vms.push({
+      id: vm.id,
+      hostname: vm.hostname || "unnamed-vm",
+      ipAddress: ip,
+      publicIpAddress: pubIp,
+      subdomain: vm.subdomain?.trim() || null,
+      environment: vm.environment || vm.request?.environment || null,
+      status: vm.status,
+      osName: osLabel,
+      vcpu,
+      ramGb,
+      storageGb,
+      ownerName: vm.owner?.name || vm.owner?.email || null,
+      ownerEmail: vm.owner?.email || null,
+      isDuplicateIp,
+      isLegacyPublicIp: hasPublicIp && isLegacyOs,
+    });
+  }
+
+  for (const ns of namespaces) {
+    const entry = getOrCreate(resolveK8sSystemName(ns));
+    entry.namespaceCount += 1;
+
+    let nodeCount = 0;
+    let nsVcpu = 0;
+    let nsRamGb = 0;
+    let nsStorageGb = 0;
+    let env: string | null = null;
+    let ownerName: string | null = null;
+    const nodesList: UnifiedSystemK8sNodeItem[] = [];
+
+    for (const cluster of ns.clusters || []) {
+      for (const ng of cluster.nodeGroups || []) {
+        const count = ng.nodes?.length || ng.nodeCount || 0;
+        nodeCount += count;
+        nsVcpu += (ng.vcpu || 0) * count;
+        nsRamGb += (ng.ramGb || 0) * count;
+        nsStorageGb += (ng.storageGb || 0) * count;
+
+        for (const node of ng.nodes || []) {
+          const nIp = node.ipAddress?.trim() || null;
+          nodesList.push({
+            id: node.id,
+            name: node.name,
+            role: String(ng.role),
+            ipAddress: nIp,
+            externalIp: node.externalIp?.trim() || null,
+            subdomain: node.subdomain?.trim() || null,
+            subdomainStatus: node.subdomainStatus || "NONE",
+            isDuplicateIp: Boolean(nIp && (ipCounts.get(nIp) || 0) > 1),
+          });
+        }
+      }
+
+      if (!env && cluster.request?.environment) env = String(cluster.request.environment);
+      const clusterOwner = cluster.request?.requester;
+      if (clusterOwner) {
+        if (!ownerName) ownerName = clusterOwner.name || clusterOwner.email;
+        if (!entry.owners.some((o) => o.email === clusterOwner.email)) {
+          entry.owners.push({
+            id: clusterOwner.id,
+            name: clusterOwner.name || clusterOwner.email,
+            email: clusterOwner.email,
+          });
+        }
+      }
+    }
+
+    for (const req of ns.requests || []) {
+      if (!env && req.environment) env = String(req.environment);
+      if (req.requester) {
+        if (!ownerName) ownerName = req.requester.name || req.requester.email;
+        if (!entry.owners.some((o) => o.email === req.requester.email)) {
+          entry.owners.push({
+            id: req.requester.id,
+            name: req.requester.name || req.requester.email,
+            email: req.requester.email,
+          });
+        }
+      }
+    }
+
+    entry.k8sNodeCount += nodeCount;
+    entry.totalVcpu += nsVcpu;
+    entry.totalRamGb += nsRamGb;
+    entry.totalStorageGb += nsStorageGb;
+
+    entry.namespaces.push({
+      id: ns.id,
+      name: ns.name,
+      supervisorIp: ns.supervisorIp,
+      subdomains: (ns.subdomains || []).map((s) => s.subdomain).filter(Boolean),
+      clusterCount: ns.clusters?.length || 0,
+      nodeCount,
+      vcpu: nsVcpu,
+      ramGb: nsRamGb,
+      storageGb: nsStorageGb,
+      environment: env,
+      ownerName,
+      nodes: nodesList,
+      clusters: (ns.clusters || []).map((c) => ({
+        id: c.id,
+        clusterName: c.clusterName,
+        totalSpaceGb: c.totalSpaceGb,
+        request: c.request ? { systemName: c.request.systemName, projectName: c.request.projectName } : null,
+      })),
+    });
+  }
+
+  return Array.from(map.values()).sort((a, b) => {
+    if (a.isUnassigned && !b.isUnassigned) return 1;
+    if (!a.isUnassigned && b.isUnassigned) return -1;
+    const totalA = a.activeVmCount + a.namespaceCount;
+    const totalB = b.activeVmCount + b.namespaceCount;
+    if (totalB !== totalA) return totalB - totalA;
     return a.systemName.localeCompare(b.systemName);
   });
 }

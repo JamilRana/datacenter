@@ -14,7 +14,7 @@ import {
   ArrowRight,
   ExternalLink,
   PlusCircle,
-  Sparkles,
+  Terminal,
   Info,
   CheckCircle,
   Network,
@@ -231,14 +231,14 @@ export function DcOpsExecutionCenter({ request, onRefresh }: DcOpsExecutionCente
   };
 
   return (
-    <div className="space-y-8 bg-gradient-to-b from-slate-50 to-slate-100/50 p-6 md:p-8 rounded-2xl border border-slate-200 shadow-sm">
+    <div className="space-y-8 bg-slate-50 p-6 md:p-8 rounded-2xl border border-slate-200 shadow-sm">
       {/* 1. Header & Summary Bar */}
       <div className="space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2.5">
-              <div className="p-2.5 bg-indigo-600 text-white rounded-xl shadow-md shadow-indigo-200">
-                <Sparkles className="w-5 h-5" />
+              <div className="p-2.5 bg-slate-900 text-white rounded-xl shadow-sm">
+                <Terminal className="w-5 h-5" />
               </div>
               <div>
                 <h2 className="text-xl md:text-2xl font-black text-slate-900 tracking-tight">

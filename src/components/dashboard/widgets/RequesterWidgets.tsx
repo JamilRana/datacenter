@@ -62,7 +62,7 @@ export function RequesterWidgets({ data }: RequesterWidgetsProps) {
                   <p className="text-xs text-rose-700 dark:text-rose-300 italic bg-rose-50/50 dark:bg-rose-950/30 p-2 rounded-lg">
                     &quot;{item.comments}&quot;
                   </p>
-                  <p className="text-[10px] text-slate-400">
+                  <p className="text-[10px] text-slate-600">
                     Returned {formatDistanceToNow(new Date(item.updatedAt), { addSuffix: true })}
                   </p>
                 </div>
@@ -84,7 +84,7 @@ export function RequesterWidgets({ data }: RequesterWidgetsProps) {
         <Link href="/requests" className="group">
           <Card className="h-full transition-all duration-200 hover:-translate-y-1 hover:shadow-md border-l-4 border-l-indigo-500 bg-white dark:bg-slate-900 cursor-pointer">
             <CardContent className="p-4 space-y-1">
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">My Requests</p>
+              <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">My Requests</p>
               <p className="text-2xl font-black text-slate-900 dark:text-slate-100 group-hover:text-indigo-600 transition-colors">
                 {kpis.myTotalRequests}
               </p>
@@ -97,7 +97,7 @@ export function RequesterWidgets({ data }: RequesterWidgetsProps) {
         <Link href="/requests?status=PENDING" className="group">
           <Card className="h-full transition-all duration-200 hover:-translate-y-1 hover:shadow-md border-l-4 border-l-amber-500 bg-white dark:bg-slate-900 cursor-pointer">
             <CardContent className="p-4 space-y-1">
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">In Review</p>
+              <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">In Review</p>
               <p className="text-2xl font-black text-slate-900 dark:text-slate-100 group-hover:text-amber-600 transition-colors">
                 {kpis.myPendingApprovals}
               </p>
@@ -109,7 +109,7 @@ export function RequesterWidgets({ data }: RequesterWidgetsProps) {
         {/* Card 3: Action Required */}
         <Card className={`h-full transition-all duration-200 border-l-4 ${kpis.myActionRequiredCount > 0 ? "border-l-rose-500" : "border-l-slate-300"} bg-white dark:bg-slate-900`}>
           <CardContent className="p-4 space-y-1">
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Action Req.</p>
+            <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">Action Req.</p>
             <p className="text-2xl font-black text-slate-900 dark:text-slate-100">
               {kpis.myActionRequiredCount}
             </p>
@@ -121,7 +121,7 @@ export function RequesterWidgets({ data }: RequesterWidgetsProps) {
         <Link href="/requests?status=APPROVED" className="group">
           <Card className="h-full transition-all duration-200 hover:-translate-y-1 hover:shadow-md border-l-4 border-l-teal-500 bg-white dark:bg-slate-900 cursor-pointer">
             <CardContent className="p-4 space-y-1">
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Approved</p>
+              <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">Approved</p>
               <p className="text-2xl font-black text-slate-900 dark:text-slate-100 group-hover:text-teal-600 transition-colors">
                 {kpis.myApprovedAwaitingOps}
               </p>
@@ -134,7 +134,7 @@ export function RequesterWidgets({ data }: RequesterWidgetsProps) {
         <Link href="/inventory/vms" className="group">
           <Card className="h-full transition-all duration-200 hover:-translate-y-1 hover:shadow-md border-l-4 border-l-emerald-500 bg-white dark:bg-slate-900 cursor-pointer">
             <CardContent className="p-4 space-y-1">
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Active VMs</p>
+              <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">Active VMs</p>
               <p className="text-2xl font-black text-slate-900 dark:text-slate-100 group-hover:text-emerald-600 transition-colors">
                 {kpis.myActiveVms}
               </p>
@@ -147,7 +147,7 @@ export function RequesterWidgets({ data }: RequesterWidgetsProps) {
         <Link href="/inventory/vms" className="group">
           <Card className="h-full transition-all duration-200 hover:-translate-y-1 hover:shadow-md border-l-4 border-l-orange-500 bg-white dark:bg-slate-900 cursor-pointer">
             <CardContent className="p-4 space-y-1">
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Expiring VMs</p>
+              <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">Expiring VMs</p>
               <p className="text-2xl font-black text-slate-900 dark:text-slate-100 group-hover:text-orange-600 transition-colors">
                 {kpis.myExpiringVms}
               </p>
@@ -167,7 +167,7 @@ export function RequesterWidgets({ data }: RequesterWidgetsProps) {
         <CardContent className="p-4">
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-center">
             <Link href="/requests?status=DRAFT" className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 transition-colors group">
-              <span className="text-xs text-slate-400 font-bold uppercase block">Drafts</span>
+              <span className="text-xs text-slate-600 font-bold uppercase block">Drafts</span>
               <span className="text-xl font-black text-slate-700 dark:text-slate-200 block mt-1">{statusPipeline.draft}</span>
             </Link>
 
@@ -192,7 +192,7 @@ export function RequesterWidgets({ data }: RequesterWidgetsProps) {
             </Link>
 
             <Link href="/requests?status=REJECTED" className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 transition-colors group">
-              <span className="text-xs text-slate-400 font-bold uppercase block">Rejected</span>
+              <span className="text-xs text-slate-600 font-bold uppercase block">Rejected</span>
               <span className="text-xl font-black text-slate-500 block mt-1">{statusPipeline.rejected}</span>
             </Link>
           </div>
@@ -218,7 +218,7 @@ export function RequesterWidgets({ data }: RequesterWidgetsProps) {
           </CardHeader>
           <CardContent className="p-0">
             {myVms.length === 0 ? (
-              <div className="p-10 text-center text-slate-400">
+              <div className="p-10 text-center text-slate-600">
                 <Server className="h-8 w-8 mx-auto mb-2 text-slate-300" />
                 <p className="text-sm font-bold text-slate-700 dark:text-slate-300">No VMs Provisioned Yet</p>
                 <p className="text-xs mt-1">Submit a New VM Request to provision your first instance.</p>
@@ -227,7 +227,7 @@ export function RequesterWidgets({ data }: RequesterWidgetsProps) {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/30 text-xs text-slate-400 uppercase">
+                    <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/30 text-xs text-slate-600 uppercase">
                       <th className="py-3 px-4 font-semibold">Hostname</th>
                       <th className="py-3 px-4 font-semibold">IP Address</th>
                       <th className="py-3 px-4 font-semibold">Specs</th>
@@ -242,7 +242,7 @@ export function RequesterWidgets({ data }: RequesterWidgetsProps) {
                           <Link href={`/inventory/vms/${vm.id}`} className="font-bold text-slate-900 dark:text-slate-100 hover:text-indigo-600 block">
                             {vm.hostname}
                           </Link>
-                          <span className="text-[10px] text-slate-400 uppercase">{vm.environment || "Production"}</span>
+                          <span className="text-[10px] text-slate-600 uppercase">{vm.environment || "Production"}</span>
                         </td>
                         <td className="py-3 px-4 font-mono text-xs text-slate-600 dark:text-slate-300">
                           {vm.ipAddress || "—"}
@@ -264,7 +264,7 @@ export function RequesterWidgets({ data }: RequesterWidgetsProps) {
                               {vm.daysUntilRenewal} days
                             </span>
                           ) : (
-                            <span className="text-slate-400">1 Year</span>
+                            <span className="text-slate-600">1 Year</span>
                           )}
                         </td>
                       </tr>
@@ -286,7 +286,7 @@ export function RequesterWidgets({ data }: RequesterWidgetsProps) {
           </CardHeader>
           <CardContent className="p-4 space-y-2.5">
             {myRecentRequests.length === 0 ? (
-              <p className="text-xs text-slate-400 p-6 text-center italic">No requests submitted yet</p>
+              <p className="text-xs text-slate-600 p-6 text-center italic">No requests submitted yet</p>
             ) : (
               myRecentRequests.map((req) => (
                 <Link 
@@ -296,7 +296,7 @@ export function RequesterWidgets({ data }: RequesterWidgetsProps) {
                 >
                   <div>
                     <p className="font-bold text-slate-800 dark:text-slate-200">{req.systemName}</p>
-                    <p className="text-[10px] text-slate-400">{req.requestType.replace(/_/g, " ")}</p>
+                    <p className="text-[10px] text-slate-600">{req.requestType.replace(/_/g, " ")}</p>
                   </div>
                   <Badge variant="outline" className="text-[10px]">
                     {req.status.replace(/_/g, " ")}

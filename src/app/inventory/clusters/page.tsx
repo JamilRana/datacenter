@@ -53,7 +53,7 @@ export default function ClustersPage() {
 
   if (status === "loading" || loading) {
     return (
-      <div className="p-6 md:p-10 max-w-6xl mx-auto">
+      <div className="p-6 md:p-10 max-w-[1440px] mx-auto">
         <div className="animate-pulse space-y-6">
           <div className="h-8 bg-slate-200 rounded w-64"></div>
           <div className="h-96 bg-slate-200 rounded-xl"></div>
@@ -68,7 +68,7 @@ export default function ClustersPage() {
   const totalHosts = clusters.reduce((sum, c) => sum + (c._count?.hosts || 0), 0);
 
   return (
-    <div className="p-6 md:p-10 max-w-6xl mx-auto space-y-6">
+    <div className="p-6 md:p-10 max-w-[1440px] mx-auto space-y-6">
       {/* Breadcrumb */}
       <nav className="flex items-center gap-2 text-sm text-slate-500">
         <Link href="/inventory" className="hover:text-indigo-600 flex items-center gap-1">

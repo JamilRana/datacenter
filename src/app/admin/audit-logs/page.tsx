@@ -232,7 +232,7 @@ export default function AuditLogsPage() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
         <div className="space-y-1">
           <div className="flex items-center gap-2.5">
-            <div className="h-10 w-10 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center font-bold">
+            <div className="h-10 w-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center font-bold">
               <Shield className="h-5 w-5" />
             </div>
             <div>
@@ -254,7 +254,7 @@ export default function AuditLogsPage() {
           <Card className="border-slate-200/80 shadow-xs bg-white">
             <CardContent className="p-4 flex items-center justify-between">
               <div>
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Recorded Events</p>
+                <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">Total Recorded Events</p>
                 <p className="text-2xl font-black text-slate-900 mt-1">{stats.totalLogs}</p>
                 <p className="text-[11px] text-slate-500 mt-0.5">30-Day Window</p>
               </div>
@@ -271,16 +271,13 @@ export default function AuditLogsPage() {
                   <div>
                     <div className="flex items-center gap-1.5">
                       <span className={`h-2 w-2 rounded-full ${badgeMeta.dot}`} />
-                      <p className="text-xs font-bold text-slate-700 uppercase tracking-wider truncate max-w-[150px]" title={stat.action}>
+                      <p className="text-xs font-bold text-slate-700 uppercase tracking-wider" title={stat.action}>
                         {stat.action.replace(/_/g, " ")}
                       </p>
                     </div>
                     <p className="text-2xl font-black text-slate-900 mt-1">{stat.count}</p>
-                    <p className="text-[11px] text-slate-500 mt-0.5">Frequency Count</p>
+                    <p className="text-[11px] text-slate-600 mt-0.5">Frequency Count</p>
                   </div>
-                  <Badge variant="outline" className={`text-xs font-mono font-bold ${badgeMeta.className}`}>
-                    {stat.action.slice(0, 4)}
-                  </Badge>
                 </CardContent>
               </Card>
             );
@@ -291,7 +288,7 @@ export default function AuditLogsPage() {
       {/* Filter Toolbar */}
       <Card className="border-slate-200/80 shadow-xs bg-white">
         <CardContent className="p-4">
-          <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center">
+          <div className="flex flex-col md:flex-row md:flex-wrap gap-3 items-stretch md:items-center">
             {/* Search Input */}
             <div className="relative flex-1 min-w-[220px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
@@ -314,7 +311,7 @@ export default function AuditLogsPage() {
                 setPage(1);
               }}
             >
-              <SelectTrigger className="w-full md:w-[170px] text-xs h-9 bg-slate-50 border-slate-200">
+              <SelectTrigger aria-label="Filter by action" className="w-full md:w-[170px] text-xs h-9 bg-slate-50 border-slate-200">
                 <SelectValue placeholder="All Actions" />
               </SelectTrigger>
               <SelectContent>
@@ -335,7 +332,7 @@ export default function AuditLogsPage() {
                 setPage(1);
               }}
             >
-              <SelectTrigger className="w-full md:w-[160px] text-xs h-9 bg-slate-50 border-slate-200">
+              <SelectTrigger aria-label="Filter by entity" className="w-full md:w-[160px] text-xs h-9 bg-slate-50 border-slate-200">
                 <SelectValue placeholder="All Entities" />
               </SelectTrigger>
               <SelectContent>
@@ -347,20 +344,22 @@ export default function AuditLogsPage() {
             </Select>
 
             {/* Date Range Inputs */}
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 min-w-0">
               <Input
                 type="date"
+                aria-label="Filter events from date"
                 value={filters.dateFrom}
                 onChange={(e) => {
                   setFilters({ ...filters, dateFrom: e.target.value });
                   setPage(1);
                 }}
-                className="w-full md:w-[135px] text-xs h-9 bg-slate-50 border-slate-200"
+                className="w-full sm:w-[138px] text-xs h-9 bg-slate-50 border-slate-200"
                 title="Filter events from date"
               />
-              <span className="text-xs text-slate-400 font-bold">to</span>
+              <span className="text-xs text-slate-600 font-bold">to</span>
               <Input
                 type="date"
+                aria-label="Filter events to date"
                 value={filters.dateTo}
                 onChange={(e) => {
                   setFilters({ ...filters, dateTo: e.target.value });

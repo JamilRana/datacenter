@@ -49,19 +49,19 @@ export function AdminWidgets({ data }: AdminWidgetsProps) {
           <Card className="h-full transition-all duration-200 hover:-translate-y-1 hover:shadow-md border-l-4 border-l-emerald-500 bg-white dark:bg-slate-900 cursor-pointer">
             <CardContent className="p-5 flex items-center justify-between">
               <div className="space-y-1">
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Total VMs</p>
-                <p className="text-2xl font-black text-slate-900 dark:text-slate-100 group-hover:text-emerald-600 transition-colors">
+                <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">Total VMs</p>
+                <p className="text-2xl font-black text-slate-900 dark:text-slate-100 group-hover:text-emerald-700 transition-colors">
                   {kpis.totalVms.total}
                 </p>
                 <div className="flex gap-2 text-[11px] text-slate-500 font-medium">
-                  <span className="text-emerald-600 font-bold">{kpis.totalVms.active} Active</span>
+                  <span className="text-emerald-700 font-bold">{kpis.totalVms.active} Active</span>
                   <span>•</span>
-                  <span className="text-amber-600">{kpis.totalVms.suspended} Susp</span>
+                  <span className="text-amber-700">{kpis.totalVms.suspended} Susp</span>
                   <span>•</span>
-                  <span className="text-slate-400">{kpis.totalVms.retired} Ret</span>
+                  <span className="text-slate-600">{kpis.totalVms.retired} Ret</span>
                 </div>
               </div>
-              <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 rounded-xl text-emerald-600">
+              <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 rounded-xl text-emerald-700">
                 <Server className="h-6 w-6" />
               </div>
             </CardContent>
@@ -73,14 +73,14 @@ export function AdminWidgets({ data }: AdminWidgetsProps) {
           <Card className="h-full transition-all duration-200 hover:-translate-y-1 hover:shadow-md border-l-4 border-l-indigo-500 bg-white dark:bg-slate-900 cursor-pointer">
             <CardContent className="p-5 flex items-center justify-between">
               <div className="space-y-1">
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Requests</p>
+                <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">Total Requests</p>
                 <p className="text-2xl font-black text-slate-900 dark:text-slate-100 group-hover:text-indigo-600 transition-colors">
                   {kpis.totalRequests.total}
                 </p>
                 <div className="flex gap-2 text-[11px] text-slate-500 font-medium">
                   <span className="text-indigo-600 font-bold">{kpis.totalRequests.thisMonth} this month</span>
                   <span>•</span>
-                  <span className="text-amber-600 font-bold">{kpis.totalRequests.pending} pending</span>
+                  <span className="text-amber-700 font-bold">{kpis.totalRequests.pending} pending</span>
                 </div>
               </div>
               <div className="p-3 bg-indigo-50 dark:bg-indigo-950/40 rounded-xl text-indigo-600">
@@ -95,8 +95,8 @@ export function AdminWidgets({ data }: AdminWidgetsProps) {
           <Card className="h-full transition-all duration-200 hover:-translate-y-1 hover:shadow-md border-l-4 border-l-amber-500 bg-white dark:bg-slate-900 cursor-pointer">
             <CardContent className="p-5 flex items-center justify-between">
               <div className="space-y-1">
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Pending Approvals</p>
-                <p className="text-2xl font-black text-slate-900 dark:text-slate-100 group-hover:text-amber-600 transition-colors">
+                <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">Pending Approvals</p>
+                <p className="text-2xl font-black text-slate-900 dark:text-slate-100 group-hover:text-amber-700 transition-colors">
                   {kpis.pendingApprovals.total}
                 </p>
                 <div className="flex gap-1.5 text-[11px] text-slate-500 font-medium">
@@ -106,7 +106,7 @@ export function AdminWidgets({ data }: AdminWidgetsProps) {
                   <span className="text-rose-700 bg-rose-50 dark:bg-rose-950/50 px-1 rounded font-bold">L4: {kpis.pendingApprovals.l4}</span>
                 </div>
               </div>
-              <div className="p-3 bg-amber-50 dark:bg-amber-950/40 rounded-xl text-amber-600">
+              <div className="p-3 bg-amber-50 dark:bg-amber-950/40 rounded-xl text-amber-700">
                 <Clock className="h-6 w-6" />
               </div>
             </CardContent>
@@ -118,7 +118,7 @@ export function AdminWidgets({ data }: AdminWidgetsProps) {
           <Card className="h-full transition-all duration-200 hover:-translate-y-1 hover:shadow-md border-l-4 border-l-teal-500 bg-white dark:bg-slate-900 cursor-pointer">
             <CardContent className="p-5 flex items-center justify-between">
               <div className="space-y-1">
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Pending DC_OPS</p>
+                <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">Pending DC_OPS</p>
                 <p className="text-2xl font-black text-slate-900 dark:text-slate-100 group-hover:text-teal-600 transition-colors">
                   {kpis.pendingDcOps}
                 </p>
@@ -136,14 +136,14 @@ export function AdminWidgets({ data }: AdminWidgetsProps) {
           <Card className="h-full transition-all duration-200 hover:-translate-y-1 hover:shadow-md border-l-4 border-l-blue-500 bg-white dark:bg-slate-900 cursor-pointer">
             <CardContent className="p-5 flex items-center justify-between">
               <div className="space-y-1">
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Active Users</p>
+                <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">Active Users</p>
                 <p className="text-2xl font-black text-slate-900 dark:text-slate-100 group-hover:text-blue-600 transition-colors">
-                  {kpis.activeUsers.active} <span className="text-xs font-normal text-slate-400">/ {kpis.activeUsers.total}</span>
+                  {kpis.activeUsers.active} <span className="text-xs font-normal text-slate-600">/ {kpis.activeUsers.total}</span>
                 </p>
                 <div className="flex gap-2 text-[11px] text-slate-500 font-medium">
                   <span className="text-blue-600 font-bold">{kpis.activeUsers.active} Active</span>
                   <span>•</span>
-                  <span className="text-slate-400">{kpis.activeUsers.inactive} Inactive</span>
+                  <span className="text-slate-600">{kpis.activeUsers.inactive} Inactive</span>
                 </div>
               </div>
               <div className="p-3 bg-blue-50 dark:bg-blue-950/40 rounded-xl text-blue-600">
@@ -158,19 +158,19 @@ export function AdminWidgets({ data }: AdminWidgetsProps) {
           <Card className="h-full transition-all duration-200 hover:-translate-y-1 hover:shadow-md border-l-4 border-l-orange-500 bg-white dark:bg-slate-900 cursor-pointer">
             <CardContent className="p-5 flex items-center justify-between">
               <div className="space-y-1">
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Expiring VMs</p>
-                <p className="text-2xl font-black text-slate-900 dark:text-slate-100 group-hover:text-orange-600 transition-colors">
+                <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">Expiring VMs</p>
+                <p className="text-2xl font-black text-slate-900 dark:text-slate-100 group-hover:text-orange-700 transition-colors">
                   {kpis.expiringVms.next30Days}
                 </p>
                 <div className="flex gap-2 text-[11px] text-slate-500 font-medium">
-                  <span className="text-orange-600 font-bold">30d: {kpis.expiringVms.next30Days}</span>
+                  <span className="text-orange-700 font-bold">30d: {kpis.expiringVms.next30Days}</span>
                   <span>•</span>
                   <span>60d: {kpis.expiringVms.next60Days}</span>
                   <span>•</span>
                   <span>90d: {kpis.expiringVms.next90Days}</span>
                 </div>
               </div>
-              <div className="p-3 bg-orange-50 dark:bg-orange-950/40 rounded-xl text-orange-600">
+              <div className="p-3 bg-orange-50 dark:bg-orange-950/40 rounded-xl text-orange-700">
                 <Timer className="h-6 w-6" />
               </div>
             </CardContent>
@@ -182,7 +182,7 @@ export function AdminWidgets({ data }: AdminWidgetsProps) {
           <Card className="h-full transition-all duration-200 hover:-translate-y-1 hover:shadow-md border-l-4 border-l-purple-500 bg-white dark:bg-slate-900 cursor-pointer">
             <CardContent className="p-5 flex items-center justify-between">
               <div className="space-y-1">
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Expiring Licenses</p>
+                <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">Expiring Licenses</p>
                 <p className="text-2xl font-black text-slate-900 dark:text-slate-100 group-hover:text-purple-600 transition-colors">
                   {kpis.expiringLicenses.next30Days}
                 </p>
@@ -206,7 +206,7 @@ export function AdminWidgets({ data }: AdminWidgetsProps) {
           <Card className={`h-full transition-all duration-200 hover:-translate-y-1 hover:shadow-md border-l-4 ${kpis.systemAlertsCount > 0 ? "border-l-rose-500" : "border-l-emerald-500"} bg-white dark:bg-slate-900 cursor-pointer`}>
             <CardContent className="p-5 flex items-center justify-between">
               <div className="space-y-1">
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">System Alerts</p>
+                <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">System Alerts</p>
                 <p className="text-2xl font-black text-slate-900 dark:text-slate-100 group-hover:text-rose-600 transition-colors">
                   {kpis.systemAlertsCount === 0 ? "0 Alerts" : `${kpis.systemAlertsCount} Warning`}
                 </p>
@@ -214,7 +214,7 @@ export function AdminWidgets({ data }: AdminWidgetsProps) {
                   {kpis.systemAlertsCount === 0 ? "All core subsystems healthy" : "Requires admin inspection"}
                 </p>
               </div>
-              <div className={`p-3 ${kpis.systemAlertsCount > 0 ? "bg-rose-50 dark:bg-rose-950/40 text-rose-600" : "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600"} rounded-xl`}>
+              <div className={`p-3 ${kpis.systemAlertsCount > 0 ? "bg-rose-50 dark:bg-rose-950/40 text-rose-600" : "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700"} rounded-xl`}>
                 <Radio className="h-6 w-6" />
               </div>
             </CardContent>
@@ -241,58 +241,58 @@ export function AdminWidgets({ data }: AdminWidgetsProps) {
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
             {/* Stage 1: Draft */}
             <Link href="/requests?status=DRAFT" className="p-3 bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 rounded-xl border border-slate-200 dark:border-slate-700 text-center transition-all group">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">1. Draft</span>
+              <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wider block">1. Draft</span>
               <span className="text-2xl font-black text-slate-700 dark:text-slate-300 block mt-1 group-hover:scale-105 transition-transform">{requestPipeline.draft}</span>
-              <span className="text-[10px] text-slate-400 block mt-0.5">Authoring</span>
+              <span className="text-[10px] text-slate-600 block mt-0.5">Authoring</span>
             </Link>
 
             {/* Stage 2: L1 */}
             <Link href="/approvals?status=PENDING_L1" className="p-3 bg-amber-50/60 dark:bg-amber-950/30 hover:bg-amber-100/60 rounded-xl border border-amber-200 dark:border-amber-900/50 text-center transition-all group">
               <span className="text-[10px] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider block">2. Level 1</span>
               <span className="text-2xl font-black text-amber-700 dark:text-amber-300 block mt-1 group-hover:scale-105 transition-transform">{requestPipeline.l1}</span>
-              <span className="text-[10px] text-amber-600/80 block mt-0.5">Assistant Maintenance Engineer</span>
+              <span className="text-[10px] text-amber-800 block mt-0.5">Assistant Maintenance Engineer</span>
             </Link>
 
             {/* Stage 3: L2 */}
             <Link href="/approvals?status=PENDING_L2" className="p-3 bg-blue-50/60 dark:bg-blue-950/30 hover:bg-blue-100/60 rounded-xl border border-blue-200 dark:border-blue-900/50 text-center transition-all group">
               <span className="text-[10px] font-bold text-blue-700 dark:text-blue-400 uppercase tracking-wider block">3. Level 2</span>
               <span className="text-2xl font-black text-blue-700 dark:text-blue-300 block mt-1 group-hover:scale-105 transition-transform">{requestPipeline.l2}</span>
-              <span className="text-[10px] text-blue-600/80 block mt-0.5">Maintenance Engineer</span>
+              <span className="text-[10px] text-blue-700 block mt-0.5">Maintenance Engineer</span>
             </Link>
 
             {/* Stage 4: L3 */}
             <Link href="/approvals?status=PENDING_L3" className="p-3 bg-purple-50/60 dark:bg-purple-950/30 hover:bg-purple-100/60 rounded-xl border border-purple-200 dark:border-purple-900/50 text-center transition-all group">
               <span className="text-[10px] font-bold text-purple-700 dark:text-purple-400 uppercase tracking-wider block">4. Level 3</span>
               <span className="text-2xl font-black text-purple-700 dark:text-purple-300 block mt-1 group-hover:scale-105 transition-transform">{requestPipeline.l3}</span>
-              <span className="text-[10px] text-purple-600/80 block mt-0.5">System Analyst</span>
+              <span className="text-[10px] text-indigo-700 block mt-0.5">System Analyst</span>
             </Link>
 
             {/* Stage 5: L4 */}
             <Link href="/approvals?status=PENDING_L4" className="p-3 bg-rose-50/60 dark:bg-rose-950/30 hover:bg-rose-100/60 rounded-xl border border-rose-200 dark:border-rose-900/50 text-center transition-all group">
               <span className="text-[10px] font-bold text-rose-700 dark:text-rose-400 uppercase tracking-wider block">5. Level 4</span>
               <span className="text-2xl font-black text-rose-700 dark:text-rose-300 block mt-1 group-hover:scale-105 transition-transform">{requestPipeline.l4}</span>
-              <span className="text-[10px] text-rose-600/80 block mt-0.5">DC Ops</span>
+              <span className="text-[10px] text-rose-700 block mt-0.5">DC Ops</span>
             </Link>
 
             {/* Stage 6: DC_OPS */}
             <Link href="/approvals?status=APPROVED" className="p-3 bg-teal-50/60 dark:bg-teal-950/30 hover:bg-teal-100/60 rounded-xl border border-teal-200 dark:border-teal-900/50 text-center transition-all group">
               <span className="text-[10px] font-bold text-teal-700 dark:text-teal-400 uppercase tracking-wider block">6. DC_OPS</span>
               <span className="text-2xl font-black text-teal-700 dark:text-teal-300 block mt-1 group-hover:scale-105 transition-transform">{requestPipeline.dcops}</span>
-              <span className="text-[10px] text-teal-600/80 block mt-0.5">Provisioning</span>
+              <span className="text-[10px] text-teal-700 block mt-0.5">Provisioning</span>
             </Link>
 
             {/* Stage 7: Provisioned */}
             <Link href="/requests?status=PROVISIONED" className="p-3 bg-emerald-50/60 dark:bg-emerald-950/30 hover:bg-emerald-100/60 rounded-xl border border-emerald-200 dark:border-emerald-900/50 text-center transition-all group">
               <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider block">7. Provisioned</span>
               <span className="text-2xl font-black text-emerald-700 dark:text-emerald-300 block mt-1 group-hover:scale-105 transition-transform">{requestPipeline.provisioned}</span>
-              <span className="text-[10px] text-emerald-600/80 block mt-0.5">Operational</span>
+              <span className="text-[10px] text-emerald-800 block mt-0.5">Operational</span>
             </Link>
 
             {/* Stage 8: Closed */}
             <Link href="/requests?status=CLOSED" className="p-3 bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 rounded-xl border border-slate-200 dark:border-slate-700 text-center transition-all group">
               <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">8. Closed</span>
-              <span className="text-2xl font-black text-slate-600 dark:text-slate-400 block mt-1 group-hover:scale-105 transition-transform">{requestPipeline.closed}</span>
-              <span className="text-[10px] text-slate-400 block mt-0.5">Archived</span>
+              <span className="text-2xl font-black text-slate-600 dark:text-slate-600 block mt-1 group-hover:scale-105 transition-transform">{requestPipeline.closed}</span>
+              <span className="text-[10px] text-slate-600 block mt-0.5">Archived</span>
             </Link>
           </div>
         </CardContent>
@@ -312,7 +312,7 @@ export function AdminWidgets({ data }: AdminWidgetsProps) {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-400 uppercase">
+                  <tr className="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-600 uppercase">
                     <th className="pb-3 font-semibold">Resource Metric</th>
                     <th className="pb-3 font-semibold text-right">Allocated</th>
                     <th className="pb-3 font-semibold text-right">Available</th>
@@ -330,7 +330,7 @@ export function AdminWidgets({ data }: AdminWidgetsProps) {
                       <span className="font-bold text-slate-800 dark:text-slate-200">vCPU Cores</span>
                     </td>
                     <td className="py-3 text-right font-bold text-slate-800 dark:text-slate-200">{resourceOverview.cpu.allocated.toLocaleString()} Cores</td>
-                    <td className="py-3 text-right text-emerald-600 font-bold">{resourceOverview.cpu.available.toLocaleString()} Cores</td>
+                    <td className="py-3 text-right text-emerald-700 font-bold">{resourceOverview.cpu.available.toLocaleString()} Cores</td>
                     <td className="py-3 text-right text-slate-500">{resourceOverview.cpu.total.toLocaleString()} Cores</td>
                     <td className="py-3 text-right">
                       <div className="flex items-center justify-end gap-2">
@@ -356,7 +356,7 @@ export function AdminWidgets({ data }: AdminWidgetsProps) {
                     <td className="py-3 text-right font-bold text-slate-800 dark:text-slate-200">
                       {resourceOverview.ram.allocatedGb >= 1024 ? `${(resourceOverview.ram.allocatedGb / 1024).toFixed(1)} TB` : `${resourceOverview.ram.allocatedGb} GB`}
                     </td>
-                    <td className="py-3 text-right text-emerald-600 font-bold">
+                    <td className="py-3 text-right text-emerald-700 font-bold">
                       {resourceOverview.ram.availableGb >= 1024 ? `${(resourceOverview.ram.availableGb / 1024).toFixed(1)} TB` : `${resourceOverview.ram.availableGb} GB`}
                     </td>
                     <td className="py-3 text-right text-slate-500">
@@ -386,7 +386,7 @@ export function AdminWidgets({ data }: AdminWidgetsProps) {
                     <td className="py-3 text-right font-bold text-slate-800 dark:text-slate-200">
                       {resourceOverview.storage.allocatedGb >= 1024 ? `${(resourceOverview.storage.allocatedGb / 1024).toFixed(1)} TB` : `${resourceOverview.storage.allocatedGb} GB`}
                     </td>
-                    <td className="py-3 text-right text-emerald-600 font-bold">
+                    <td className="py-3 text-right text-emerald-700 font-bold">
                       {resourceOverview.storage.availableGb >= 1024 ? `${(resourceOverview.storage.availableGb / 1024).toFixed(1)} TB` : `${resourceOverview.storage.availableGb} GB`}
                     </td>
                     <td className="py-3 text-right text-slate-500">
@@ -414,7 +414,7 @@ export function AdminWidgets({ data }: AdminWidgetsProps) {
         <Card id="system-health" className="shadow-sm border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
           <CardHeader className="pb-3 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30">
             <CardTitle className="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider flex items-center gap-2">
-              <Activity className="h-4 w-4 text-emerald-600" /> Live Subsystem Health
+              <Activity className="h-4 w-4 text-emerald-700" /> Live Subsystem Health
             </CardTitle>
             <CardDescription className="text-xs">Operational status of core platform backend services</CardDescription>
           </CardHeader>
@@ -428,7 +428,7 @@ export function AdminWidgets({ data }: AdminWidgetsProps) {
                   <span className={`h-2.5 w-2.5 rounded-full ${service.status === "healthy" ? "bg-emerald-500 animate-pulse" : service.status === "warning" ? "bg-amber-500" : "bg-rose-500"}`} />
                   <div>
                     <p className="font-bold text-slate-800 dark:text-slate-200">{service.name}</p>
-                    <p className="text-[10px] text-slate-500 dark:text-slate-400">{service.message}</p>
+                    <p className="text-[10px] text-slate-500 dark:text-slate-600">{service.message}</p>
                   </div>
                 </div>
                 <div className="text-right">
@@ -436,7 +436,7 @@ export function AdminWidgets({ data }: AdminWidgetsProps) {
                     {service.status.toUpperCase()}
                   </Badge>
                   {service.latencyMs !== undefined && service.latencyMs > 0 && (
-                    <p className="text-[9px] text-slate-400 mt-0.5">{service.latencyMs}ms</p>
+                    <p className="text-[9px] text-slate-600 mt-0.5">{service.latencyMs}ms</p>
                   )}
                 </div>
               </div>
@@ -480,7 +480,7 @@ export function AdminWidgets({ data }: AdminWidgetsProps) {
             {attentionTab === "vms" && (
               <div className="space-y-2">
                 {expiryAndAttention.expiringVms.length === 0 ? (
-                  <p className="text-xs text-slate-400 p-6 text-center italic">No VMs expiring in the next 60 days</p>
+                  <p className="text-xs text-slate-600 p-6 text-center italic">No VMs expiring in the next 60 days</p>
                 ) : (
                   expiryAndAttention.expiringVms.map((vm) => (
                     <div key={vm.id} className="flex justify-between items-center p-3 rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 text-xs">
@@ -489,7 +489,7 @@ export function AdminWidgets({ data }: AdminWidgetsProps) {
                         <p className="text-slate-500 text-[11px]">{vm.systemName} • Owner: {vm.ownerName}</p>
                       </div>
                       <div className="text-right">
-                        <span className="font-bold text-orange-600 block">{vm.daysRemaining} days left</span>
+                        <span className="font-bold text-orange-700 block">{vm.daysRemaining} days left</span>
                         <Link href={`/inventory/vms/${vm.id}`} className="text-[10px] text-indigo-600 hover:underline">Manage VM</Link>
                       </div>
                     </div>
@@ -501,7 +501,7 @@ export function AdminWidgets({ data }: AdminWidgetsProps) {
             {attentionTab === "licenses" && (
               <div className="space-y-2">
                 {expiryAndAttention.expiringLicenses.length === 0 ? (
-                  <p className="text-xs text-slate-400 p-6 text-center italic">No software licenses expiring soon</p>
+                  <p className="text-xs text-slate-600 p-6 text-center italic">No software licenses expiring soon</p>
                 ) : (
                   expiryAndAttention.expiringLicenses.map((lic) => (
                     <div key={lic.id} className="flex justify-between items-center p-3 rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 text-xs">
@@ -522,7 +522,7 @@ export function AdminWidgets({ data }: AdminWidgetsProps) {
             {attentionTab === "stuck" && (
               <div className="space-y-2">
                 {expiryAndAttention.stuckRequests.length === 0 ? (
-                  <p className="text-xs text-slate-400 p-6 text-center italic">No requests stuck over 48 hours</p>
+                  <p className="text-xs text-slate-600 p-6 text-center italic">No requests stuck over 48 hours</p>
                 ) : (
                   expiryAndAttention.stuckRequests.map((req) => (
                     <div key={req.id} className="flex justify-between items-center p-3 rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 text-xs">
@@ -563,10 +563,10 @@ export function AdminWidgets({ data }: AdminWidgetsProps) {
                   </div>
                   <div>
                     <p className="font-bold text-slate-800 dark:text-slate-200">{activity.title}</p>
-                    <p className="text-[10px] text-slate-400">{activity.subtitle}</p>
+                    <p className="text-[10px] text-slate-600">{activity.subtitle}</p>
                   </div>
                 </div>
-                <span className="text-[10px] text-slate-400">
+                <span className="text-[10px] text-slate-600">
                   {formatDistanceToNow(new Date(activity.timestamp), { addSuffix: true })}
                 </span>
               </div>
@@ -604,7 +604,7 @@ export function AdminWidgets({ data }: AdminWidgetsProps) {
               href="/admin/audit-logs"
               className="flex items-center justify-center gap-2 p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-indigo-500 hover:bg-indigo-50/40 text-slate-700 dark:text-slate-300 hover:text-indigo-600 font-medium text-xs text-center transition-all group"
             >
-              <ShieldCheck className="h-4 w-4 text-emerald-600" />
+              <ShieldCheck className="h-4 w-4 text-emerald-700" />
               <span>Audit Logs</span>
             </Link>
 
@@ -620,7 +620,7 @@ export function AdminWidgets({ data }: AdminWidgetsProps) {
               href="/reports"
               className="flex items-center justify-center gap-2 p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-indigo-500 hover:bg-indigo-50/40 text-slate-700 dark:text-slate-300 hover:text-indigo-600 font-medium text-xs text-center transition-all group"
             >
-              <FileText className="h-4 w-4 text-amber-600" />
+              <FileText className="h-4 w-4 text-amber-700" />
               <span>Reports</span>
             </Link>
 

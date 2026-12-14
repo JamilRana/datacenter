@@ -124,7 +124,7 @@ export function ClusterListClient({
       {/* Filters Bar */}
       <div className="flex flex-col md:flex-row gap-4 p-5 items-center bg-slate-50/50 border-b border-slate-100">
         <div className="flex-1 relative w-full">
-           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-600" />
            <Input 
              placeholder="Search clusters by name or description..." 
              className="pl-9 h-11 bg-white border-slate-200"
@@ -171,21 +171,21 @@ export function ClusterListClient({
                 <div className="bg-slate-50 border border-slate-100 p-3 rounded-xl flex items-center gap-2.5">
                   <div className="p-1.5 bg-blue-50 text-blue-600 rounded-lg"><Server className="h-4 w-4" /></div>
                   <div>
-                    <span className="text-[10px] font-bold text-slate-400 block uppercase">Nodes</span>
+                    <span className="text-[10px] font-bold text-slate-600 block uppercase">Nodes</span>
                     <span className="text-sm font-black text-slate-700">{cluster.hostsCount} Hosts</span>
                   </div>
                 </div>
                 <div className="bg-slate-50 border border-slate-100 p-3 rounded-xl flex items-center gap-2.5">
                   <div className="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg"><Activity className="h-4 w-4" /></div>
                   <div>
-                    <span className="text-[10px] font-bold text-slate-400 block uppercase">Active VMs</span>
+                    <span className="text-[10px] font-bold text-slate-600 block uppercase">Active VMs</span>
                     <span className="text-sm font-black text-slate-700">{cluster.runningVmsCount} VMs</span>
                   </div>
                 </div>
                 <div className="bg-slate-50 border border-slate-100 p-3 rounded-xl flex items-center gap-2.5">
                   <div className="p-1.5 bg-indigo-50 text-indigo-600 rounded-lg"><Code className="h-4 w-4" /></div>
                   <div>
-                    <span className="text-[10px] font-bold text-slate-400 block uppercase">K8s Clusters</span>
+                    <span className="text-[10px] font-bold text-slate-600 block uppercase">K8s Clusters</span>
                     <span className="text-sm font-black text-slate-700">{cluster.k8sClustersCount} Active</span>
                   </div>
                 </div>
@@ -268,12 +268,12 @@ export function ClusterListClient({
                 >
                   {expandedClusterIds.includes(cluster.id) ? (
                     <>
-                      <ChevronUp className="h-4 w-4 text-slate-400" />
+                      <ChevronUp className="h-4 w-4 text-slate-600" />
                       Hide Devices ({cluster.hosts?.length || 0})
                     </>
                   ) : (
                     <>
-                      <ChevronDown className="h-4 w-4 text-slate-400" />
+                      <ChevronDown className="h-4 w-4 text-slate-600" />
                       Show Devices ({cluster.hosts?.length || 0})
                     </>
                   )}
@@ -299,7 +299,7 @@ export function ClusterListClient({
                           onRefresh();
                         }}
                         trigger={
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-450 hover:text-red-650 transition-colors">
+                          <Button variant="ghost" size="icon" aria-label={`Delete cluster ${cluster.name}`} title="Delete Cluster" className="h-8 w-8 text-slate-500 hover:text-red-600 transition-colors">
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         }
@@ -312,7 +312,7 @@ export function ClusterListClient({
               {/* Expandable Device List */}
               {expandedClusterIds.includes(cluster.id) && (
                 <div className="pt-4 border-t border-slate-100 space-y-2 mt-4 animate-in fade-in duration-200">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">Cluster Hardware List</span>
+                  <span className="text-[10px] font-bold text-slate-600 uppercase tracking-widest block">Cluster Hardware List</span>
                   {(!cluster.hosts || cluster.hosts.length === 0) ? (
                     <p className="text-xs text-slate-450 italic py-2">No physical devices assigned to this cluster.</p>
                   ) : (
@@ -345,7 +345,7 @@ export function ClusterListClient({
                                       variant="ghost"
                                       size="icon"
                                       onClick={() => handleRemoveDevice(host.id)}
-                                      className="h-6 w-6 text-slate-400 hover:text-red-650 rounded-md"
+                                      className="h-6 w-6 text-slate-600 hover:text-red-650 rounded-md"
                                       title="Remove device from cluster"
                                     >
                                       <X className="h-3.5 w-3.5" />
@@ -368,7 +368,7 @@ export function ClusterListClient({
         {filteredClusters.length === 0 && (
           <div className="col-span-2 py-20 text-center">
             <div className="flex flex-col items-center gap-2 opacity-30 grayscale saturate-0">
-               <Layers className="h-10 w-10 text-slate-400" />
+               <Layers className="h-10 w-10 text-slate-600" />
                <p className="font-black uppercase tracking-widest text-lg text-slate-500">No Clusters Found</p>
                <p className="text-xs font-medium">Add a physical cluster to group your hypervisor hosts.</p>
             </div>
@@ -390,10 +390,10 @@ export function ClusterListClient({
             </p>
             {loadingDevices ? (
               <div className="flex justify-center py-8">
-                <Loader2 className="h-6 w-6 animate-spin text-slate-400" />
+                <Loader2 className="h-6 w-6 animate-spin text-slate-600" />
               </div>
             ) : availableDevices.length === 0 ? (
-              <p className="text-center text-sm text-slate-400 py-8">No unassigned devices available.</p>
+              <p className="text-center text-sm text-slate-600 py-8">No unassigned devices available.</p>
             ) : (
               <div className="border border-slate-200 rounded-lg max-h-60 overflow-y-auto p-2 space-y-1.5 bg-white">
                 {availableDevices.map((device) => (
@@ -405,7 +405,7 @@ export function ClusterListClient({
                       <span className="text-xs font-bold text-slate-800 block">
                         {device.name}
                       </span>
-                      <span className="text-[10px] text-slate-400 font-mono">
+                      <span className="text-[10px] text-slate-600 font-mono">
                         {device.type} • {device.vendor || "No vendor"} {device.model || ""} • S/N: {device.serial || "N/A"}
                       </span>
                     </div>

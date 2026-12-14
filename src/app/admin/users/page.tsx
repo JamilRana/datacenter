@@ -279,7 +279,7 @@ export default function UserManagementPage() {
               />
             </div>
             <Select value={userStatus} onValueChange={setUserStatus}>
-              <SelectTrigger className="w-[150px]">
+              <SelectTrigger aria-label="Filter by role" className="w-[150px]">
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent>

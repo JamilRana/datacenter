@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { ROLES } from "@/lib/roles";
@@ -28,7 +28,7 @@ import {
   Monitor,
   Layers,
 } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
 
 interface NavItem {
@@ -44,8 +44,19 @@ export function Sidebar({ children }: { children: React.ReactNode }) {
   const session = data.data;
   const status = data.status;
   const pathname = usePathname();
+  const router = useRouter();
   const [expandedItems, setExpandedItems] = useState<string[]>(["inventory"]);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const isAuthRoute = pathname.startsWith("/auth");
+  const isValidSession = status === "authenticated" && Boolean(session?.user);
+
+  useEffect(() => {
+    if (isAuthRoute) return;
+    if (status === "unauthenticated" || (status === "authenticated" && !session?.user)) {
+      router.replace("/auth?error=SessionExpired");
+    }
+  }, [status, session, isAuthRoute, router]);
 
   const hasRole = (role: string) => session?.user?.roles?.includes(role);
 
@@ -96,10 +107,9 @@ export function Sidebar({ children }: { children: React.ReactNode }) {
       icon: HardDrive,
       children: [
         { title: "Inventory Hub", href: "/inventory" },
-        { title: "VM Instances", href: "/inventory/vms" },
+        { title: "Systems, VMs & K8s", href: "/inventory/vms" },
         { title: "Hardware Assets", href: "/inventory/assets" },
         { title: "Clusters", href: "/inventory/clusters" },
-        { title: "Kubernetes Namespaces", href: "/inventory/namespaces" },
         { title: "Software Licenses", href: "/inventory/licenses" },
         { title: "Horizon Users", href: "/inventory/horizon" },
         { title: "VPN Assignments", href: "/inventory/vpn" },
@@ -269,21 +279,25 @@ export function Sidebar({ children }: { children: React.ReactNode }) {
                 Profile
               </Button>
             </Link>
-            {!(pathname === "/requests/new" || (/^\/requests\/[a-zA-Z0-9-]+\/edit$/).test(pathname)) && (
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => signOut()}
-                className="text-slate-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400"
-              >
-                <LogOut className="h-4 w-4" />
-              </Button>
-            )}
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Sign out"
+              title="Sign out"
+              onClick={() => signOut()}
+              className="text-slate-600 hover:text-red-600"
+            >
+              <LogOut className="h-4 w-4" />
+            </Button>
           </div>
         </div>
       )}
     </div>
   );
+
+  if (isAuthRoute) {
+    return <div className="min-h-screen">{children}</div>;
+  }
 
   if (status === "loading") {
     return (
@@ -298,23 +312,13 @@ export function Sidebar({ children }: { children: React.ReactNode }) {
     );
   }
 
-  const shouldShowSidebar = status !== "unauthenticated";
-  
+  const shouldShowSidebar = isValidSession;
+
   return (
     <>
       {shouldShowSidebar && (
         <>
-          {/* Mobile Toggle */}
-          <div className="lg:hidden fixed top-4 left-4 z-50">
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => setMobileOpen(true)}
-              className="bg-white dark:bg-slate-900 shadow-md border-slate-200 dark:border-slate-800"
-            >
-              <Menu className="h-5 w-5" />
-            </Button>
-          </div>
+          {/* Mobile Toggle moved into sticky mobile header below */}
 
           {/* Desktop Sidebar */}
           <aside className="hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 lg:left-0 lg:w-64 lg:bg-white dark:lg:bg-slate-900 lg:border-r lg:border-slate-200 dark:lg:border-slate-800">
@@ -341,9 +345,26 @@ export function Sidebar({ children }: { children: React.ReactNode }) {
         </>
       )}
 
-      {/* MAIN CONTENT ALWAYS RENDERS */}
-      <div className={cn("min-h-screen", session && "lg:pl-64")}>
-        {children}
+      {/* MAIN CONTENT ONLY RENDERS WITH VALID SESSION */}
+      <div className={cn("min-h-screen overflow-x-clip", shouldShowSidebar && "lg:pl-64")}>
+        {shouldShowSidebar && (
+          <header className="lg:hidden sticky top-0 z-40 h-14 bg-white/95 backdrop-blur border-b border-slate-200 px-4 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label="Open navigation menu"
+                onClick={() => setMobileOpen(true)}
+                className="bg-white shadow-sm border-slate-200"
+              >
+                <Menu className="h-5 w-5" />
+              </Button>
+              <span className="text-base font-bold text-slate-900">MIS DC Portal</span>
+            </div>
+            <NotificationBell />
+          </header>
+        )}
+        {shouldShowSidebar ? children : null}
       </div>
     </>
   );

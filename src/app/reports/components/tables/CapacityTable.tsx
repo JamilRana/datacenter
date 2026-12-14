@@ -94,7 +94,7 @@ export function CapacityTable({
   const getPercentageText = (percent: number) => {
     if (percent > 100) return "text-rose-700 font-extrabold";
     if (percent >= 90) return "text-rose-600 font-bold";
-    if (percent >= 70) return "text-amber-600 font-bold";
+    if (percent >= 70) return "text-amber-700 font-bold";
     return "text-emerald-700 font-semibold";
   };
 
@@ -237,47 +237,36 @@ export function CapacityTable({
     <div className="space-y-4">
       {error && <ReportErrorState error={error} onRetry={loadData} />}
 
-      {/* KPI Summary Cards */}
+      {/* Compact Single-Line KPI Strip */}
       {loading ? (
         <ReportKpiSkeleton count={4} />
       ) : filteredData.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <StatCard 
-            title="Total Compute Capacity" 
-            value={`${fleetTotals.totalVcpu} Cores`} 
-            icon={<Cpu className="text-blue-600" size={18}/>}
-            subtitle={`${fleetTotals.totalHosts} physical hosts across ${fleetTotals.totalClusters} clusters`}
-            periodType="Current"
-            tooltip="Physical compute capacity across all baremetal hypervisors"
-          />
-          <StatCard 
-            title="vCPU Allocation" 
-            value={`${fleetTotals.usedVcpu} Cores`} 
-            icon={<Activity className="text-indigo-600" size={18}/>}
-            subtitle={
-              fleetTotals.freeVcpu < 0 
-                ? `${fleetTotals.cpuUtilPercent}% utilized • Over by ${Math.abs(fleetTotals.freeVcpu)} cores`
-                : `${fleetTotals.cpuUtilPercent}% utilized • ${fleetTotals.freeVcpu} cores free`
-            }
-            periodType="Current"
-            tooltip="Total virtual CPU cores provisioned for virtual machines"
-          />
-          <StatCard 
-            title="Total Memory (RAM)" 
-            value={autoScaleRam(fleetTotals.totalRamGb)} 
-            icon={<Layers className="text-emerald-600" size={18}/>}
-            subtitle={`${autoScaleRam(fleetTotals.usedRamGb)} in use • ${autoScaleRam(Math.max(0, fleetTotals.freeRamGb))} free (${fleetTotals.ramUtilPercent}%)`}
-            periodType="Current"
-            tooltip="Aggregate physical memory capacity vs allocated VM memory"
-          />
-          <StatCard 
-            title="Total Storage Footprint" 
-            value={autoScaleStorage(fleetTotals.totalStorageGb)} 
-            icon={<HardDrive className="text-purple-600" size={18}/>}
-            subtitle={`${autoScaleStorage(fleetTotals.usedStorageGb)} in use • ${autoScaleStorage(Math.max(0, fleetTotals.freeStorageGb))} free (${fleetTotals.storageUtilPercent}%)`}
-            periodType="Current"
-            tooltip="Aggregate physical storage vs allocated disk storage"
-          />
+        <div className="bg-white border border-slate-200 rounded-xl px-4 py-2.5 shadow-2xs flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+          <div className="flex items-baseline gap-1.5">
+            <span className="font-black text-slate-900 text-base">{fleetTotals.totalHosts}</span>
+            <span className="text-slate-600 font-medium">hosts</span>
+            <span className="text-xs text-slate-600">({fleetTotals.totalClusters} clusters)</span>
+          </div>
+          <span className="text-slate-300 hidden sm:inline">|</span>
+          <div className="flex items-baseline gap-1">
+            <span className="font-black text-slate-900 text-base">{fleetTotals.usedVcpu.toLocaleString()}</span>
+            <span className="text-slate-600 font-medium">/ {fleetTotals.totalVcpu.toLocaleString()} vCPU</span>
+            <span className={`text-xs font-bold ml-1 ${fleetTotals.usedVcpu > fleetTotals.totalVcpu ? "text-amber-700" : "text-slate-600"}`}>
+              ({fleetTotals.totalVcpu > 0 && fleetTotals.usedVcpu > fleetTotals.totalVcpu
+                ? `${(fleetTotals.usedVcpu / fleetTotals.totalVcpu).toFixed(1)}:1 overcommit`
+                : `${fleetTotals.cpuUtilPercent}%`})
+            </span>
+          </div>
+          <span className="text-slate-300 hidden sm:inline">|</span>
+          <div className="flex items-baseline gap-1">
+            <span className="font-black text-slate-900 text-base">{autoScaleRam(fleetTotals.usedRamGb)}</span>
+            <span className="text-slate-600 font-medium">/ {autoScaleRam(fleetTotals.totalRamGb)} RAM ({fleetTotals.ramUtilPercent}%)</span>
+          </div>
+          <span className="text-slate-300 hidden sm:inline">|</span>
+          <div className="flex items-baseline gap-1">
+            <span className="font-black text-slate-900 text-base">{autoScaleStorage(fleetTotals.usedStorageGb)}</span>
+            <span className="text-slate-600 font-medium">/ {autoScaleStorage(fleetTotals.totalStorageGb)} SAN ({fleetTotals.storageUtilPercent}%)</span>
+          </div>
         </div>
       ) : null}
 
@@ -289,7 +278,7 @@ export function CapacityTable({
               <h3 className="font-bold text-slate-800 text-sm">Cluster Capacity Breakdown</h3>
             </div>
             <div className="relative flex-1 md:w-72">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={15} />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600" size={15} />
               <Input 
                 placeholder="Search clusters or host assets..." 
                 className="pl-8 h-9 text-xs bg-white border-slate-200 focus-visible:ring-2 focus-visible:ring-indigo-500"
@@ -393,7 +382,7 @@ export function CapacityTable({
                             )}
                           </div>
                           {!isUnassigned && (
-                            <span className="text-[10px] text-slate-400 font-mono">
+                            <span className="text-[10px] text-slate-600 font-mono">
                               ID: {cluster.clusterId.slice(0, 8)}
                             </span>
                           )}
@@ -406,7 +395,7 @@ export function CapacityTable({
                       </TableCell>
                       <TableCell className="text-center font-medium text-xs text-slate-700">
                         {isUnassigned ? (
-                          <span className="text-slate-400 font-mono text-xs" title="No host capacity allocated to unassigned pool">0</span>
+                          <span className="text-slate-600 font-mono text-xs" title="No host capacity allocated to unassigned pool">0</span>
                         ) : (
                           cluster.totalVcpu || 0
                         )}
@@ -416,17 +405,17 @@ export function CapacityTable({
                           <div className="flex flex-col gap-1 min-w-[100px]">
                             <div className="flex justify-between text-[10px]">
                               <span className="text-amber-700 font-semibold">Pending Placement</span>
-                              <span className="text-rose-600 font-bold">-{cluster.usedVcpu} cores</span>
+                              <span className="text-rose-700 font-bold">-{cluster.usedVcpu} cores</span>
                             </div>
-                            <Progress value={100} className="h-1.5 bg-amber-200 [&>div]:bg-amber-500" />
+                            <Progress aria-label={`${cluster.clusterName} CPU pending placement`} value={100} className="h-1.5 bg-amber-200 [&>div]:bg-amber-500" />
                           </div>
                         ) : (
                           <div className="flex flex-col gap-1 min-w-[100px]">
                             <div className="flex justify-between text-[10px]">
                               <span className={getPercentageText(cluster.cpuUtilPercent)}>{cluster.cpuUtilPercent}%</span>
-                              <span className="text-slate-500 font-medium">{cluster.freeVcpu} free</span>
+                              <span className="text-slate-600 font-medium">{cluster.freeVcpu} free</span>
                             </div>
-                            <Progress value={Math.min(cluster.cpuUtilPercent, 100)} className={cn("h-1.5", getPercentageColor(cluster.cpuUtilPercent))} />
+                            <Progress aria-label={`${cluster.clusterName} CPU utilization`} value={Math.min(cluster.cpuUtilPercent, 100)} className={cn("h-1.5", getPercentageColor(cluster.cpuUtilPercent))} />
                           </div>
                         )}
                       </TableCell>
@@ -437,7 +426,7 @@ export function CapacityTable({
                       </TableCell>
                       <TableCell className="text-center font-medium text-xs text-slate-700">
                         {isUnassigned ? (
-                          <span className="text-slate-400 font-mono text-xs" title="No host capacity allocated to unassigned pool">0 GB</span>
+                          <span className="text-slate-600 font-mono text-xs" title="No host capacity allocated to unassigned pool">0 GB</span>
                         ) : (
                           cluster.totalRamGb > 0 ? autoScaleRam(cluster.totalRamGb) : "0 GB"
                         )}
@@ -447,17 +436,17 @@ export function CapacityTable({
                           <div className="flex flex-col gap-1 min-w-[100px]">
                             <div className="flex justify-between text-[10px]">
                               <span className="text-amber-700 font-semibold">Pending Placement</span>
-                              <span className="text-rose-600 font-bold">-{autoScaleRam(cluster.usedRamGb)}</span>
+                              <span className="text-rose-700 font-bold">-{autoScaleRam(cluster.usedRamGb)}</span>
                             </div>
-                            <Progress value={100} className="h-1.5 bg-amber-200 [&>div]:bg-amber-500" />
+                            <Progress aria-label={`${cluster.clusterName} RAM pending placement`} value={100} className="h-1.5 bg-amber-200 [&>div]:bg-amber-500" />
                           </div>
                         ) : (
                           <div className="flex flex-col gap-1 min-w-[100px]">
                             <div className="flex justify-between text-[10px]">
                               <span className={getPercentageText(cluster.ramUtilPercent)}>{cluster.ramUtilPercent}%</span>
-                              <span className="text-slate-500 font-medium">{autoScaleRam(cluster.freeRamGb)} free</span>
+                              <span className="text-slate-600 font-medium">{autoScaleRam(cluster.freeRamGb)} free</span>
                             </div>
-                            <Progress value={Math.min(cluster.ramUtilPercent, 100)} className={cn("h-1.5", getPercentageColor(cluster.ramUtilPercent))} />
+                            <Progress aria-label={`${cluster.clusterName} RAM utilization`} value={Math.min(cluster.ramUtilPercent, 100)} className={cn("h-1.5", getPercentageColor(cluster.ramUtilPercent))} />
                           </div>
                         )}
                       </TableCell>
@@ -468,7 +457,7 @@ export function CapacityTable({
                       </TableCell>
                       <TableCell className="text-center font-medium text-xs text-slate-700">
                         {isUnassigned ? (
-                          <span className="text-slate-400 font-mono text-xs" title="No host capacity allocated to unassigned pool">0 GB</span>
+                          <span className="text-slate-600 font-mono text-xs" title="No host capacity allocated to unassigned pool">0 GB</span>
                         ) : (
                           cluster.totalStorageGb > 0 ? autoScaleStorage(cluster.totalStorageGb) : "0 GB"
                         )}
@@ -478,17 +467,17 @@ export function CapacityTable({
                           <div className="flex flex-col gap-1 min-w-[100px]">
                             <div className="flex justify-between text-[10px]">
                               <span className="text-amber-700 font-semibold">Pending Placement</span>
-                              <span className="text-rose-600 font-bold">-{autoScaleStorage(cluster.usedStorageGb)}</span>
+                              <span className="text-rose-700 font-bold">-{autoScaleStorage(cluster.usedStorageGb)}</span>
                             </div>
-                            <Progress value={100} className="h-1.5 bg-amber-200 [&>div]:bg-amber-500" />
+                            <Progress aria-label={`${cluster.clusterName} storage pending placement`} value={100} className="h-1.5 bg-amber-200 [&>div]:bg-amber-500" />
                           </div>
                         ) : (
                           <div className="flex flex-col gap-1 min-w-[100px]">
                             <div className="flex justify-between text-[10px]">
                               <span className={getPercentageText(cluster.storageUtilPercent)}>{cluster.storageUtilPercent}%</span>
-                              <span className="text-slate-500 font-medium">{autoScaleStorage(cluster.freeStorageGb)} free</span>
+                              <span className="text-slate-600 font-medium">{autoScaleStorage(cluster.freeStorageGb)} free</span>
                             </div>
-                            <Progress value={Math.min(cluster.storageUtilPercent, 100)} className={cn("h-1.5", getPercentageColor(cluster.storageUtilPercent))} />
+                            <Progress aria-label={`${cluster.clusterName} storage utilization`} value={Math.min(cluster.storageUtilPercent, 100)} className={cn("h-1.5", getPercentageColor(cluster.storageUtilPercent))} />
                           </div>
                         )}
                       </TableCell>

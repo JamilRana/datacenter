@@ -49,7 +49,7 @@ export function AdminNav() {
               </span>
             </div>
 
-            <nav className="flex items-center space-x-1 sm:space-x-1.5 flex-nowrap" aria-label="Admin Navigation">
+            <nav className="flex items-center space-x-1 sm:space-x-1.5 flex-nowrap overflow-x-auto max-w-full" aria-label="Admin Navigation">
               {adminNavItems.map((item) => {
                 const active = isItemActive(item.href, item.exact);
                 const Icon = item.icon;

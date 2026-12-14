@@ -165,7 +165,7 @@ export function RequestsTable({
         <div>
           <div className="font-medium text-xs text-slate-800">{info.getValue() as string}</div>
           {info.row.original.requesterEmail && (
-            <div className="text-[10px] text-slate-400 truncate max-w-[120px]" title={info.row.original.requesterEmail}>
+            <div className="text-[10px] text-slate-600 truncate max-w-[120px]" title={info.row.original.requesterEmail}>
               {info.row.original.requesterEmail}
             </div>
           )}
@@ -195,7 +195,7 @@ export function RequestsTable({
       header: "Provisioned",
       cell: info => {
         const val = info.getValue() as string | null;
-        if (!val) return <span className="text-xs text-slate-400">—</span>;
+        if (!val) return <span className="text-xs text-slate-600">—</span>;
         return <span className="text-xs text-slate-500">{format(new Date(val), "MMM dd, yyyy")}</span>;
       }
     },
@@ -208,7 +208,7 @@ export function RequestsTable({
         const isPending = !item.provisionedAt && item.status.startsWith("PENDING");
         return (
           <div className="flex items-center gap-1.5">
-            <Clock className={`h-3 w-3 ${isPending ? "text-amber-500" : "text-slate-400"}`} />
+            <Clock className={`h-3 w-3 ${isPending ? "text-amber-500" : "text-slate-600"}`} />
             <span className={`text-xs ${isPending ? "text-amber-700 font-semibold" : "text-slate-600 font-medium"}`}>
               {val}
             </span>
@@ -300,7 +300,7 @@ export function RequestsTable({
         <div className="p-4 border-b border-slate-100 bg-slate-50/50 flex flex-col gap-3">
           <div className="flex flex-col md:flex-row justify-between items-center gap-3">
             <div className="relative flex-1 w-full max-w-sm">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600" size={16} />
               <Input
                 placeholder="Search by request ID, system name, or requester..."
                 className="pl-9 h-9 border-slate-200 focus-visible:ring-2 focus-visible:ring-indigo-500"

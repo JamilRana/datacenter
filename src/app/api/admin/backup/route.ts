@@ -322,6 +322,11 @@ export async function POST(req: Request) {
       await prisma.vmInstance.createMany({ data: vmInstancesWithNullSpecs });
     }
 
+    // Step C2: CustomizationRequests (needed before VmSpecs and Approvals due to FK)
+    if (data.customizationRequests?.length) {
+      await prisma.customizationRequest.createMany({ data: data.customizationRequests });
+    }
+
     // Step D: VmSpecs
     if (data.vmSpecs?.length) {
       await prisma.vmSpec.createMany({ data: data.vmSpecs });
@@ -401,9 +406,6 @@ export async function POST(req: Request) {
     if (data.vmSpecNetworkAccesses?.length) {
       await prisma.vmSpecNetworkAccess.createMany({ data: data.vmSpecNetworkAccesses });
     }
-    if (data.customizationRequests?.length) {
-      await prisma.customizationRequest.createMany({ data: data.customizationRequests });
-    }
     if (data.additionalDiskInputs?.length) {
       await prisma.additionalDiskInput.createMany({ data: data.additionalDiskInputs });
     }
@@ -434,17 +436,8 @@ export async function POST(req: Request) {
     if (data.vmTags?.length) {
       await prisma.vmTag.createMany({ data: data.vmTags });
     }
-    if (data.k8sRequestNodeGroups?.length) {
-      await prisma.k8sRequestNodeGroup.createMany({ data: data.k8sRequestNodeGroups });
-    }
-    if (data.vpnUsers?.length) {
-      await prisma.vpnUser.createMany({ data: data.vpnUsers });
-    }
     if (data.vpnAssignments?.length) {
       await prisma.vpnAssignment.createMany({ data: data.vpnAssignments });
-    }
-    if (data.horizonUsers?.length) {
-      await prisma.horizonUser.createMany({ data: data.horizonUsers });
     }
     if (data.horizonAssignments?.length) {
       await prisma.horizonAssignment.createMany({ data: data.horizonAssignments });

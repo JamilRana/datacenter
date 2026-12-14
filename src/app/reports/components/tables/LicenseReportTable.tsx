@@ -268,43 +268,31 @@ export function LicenseReportTable({
     <div className="space-y-6">
       {error && <ReportErrorState error={error} onRetry={fetchData} />}
 
-      {/* KPI Stat Cards */}
+      {/* Compact Single-Line KPI Strip */}
       {loading ? (
         <ReportKpiSkeleton count={4} />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <StatCard 
-            title="Total Licenses" 
-            value={summary.totalLicenses} 
-            icon={<FileText className="text-indigo-600" size={18}/>}
-            subtitle={`${summary.totalVendors} vendors • ${summary.totalTypes} types`}
-            periodType="Current"
-            tooltip="Total software licenses registered across the datacenter"
-          />
-          <StatCard 
-            title="Expired Licenses" 
-            value={summary.expiredCount} 
-            icon={<AlertTriangle className="text-rose-600" size={18}/>}
-            subtitle={summary.expiredCount > 0 ? "Requires urgent renewal" : "All licenses currently active"}
-            periodType="Current"
-            tooltip="Licenses whose expiration date has already passed"
-          />
-          <StatCard 
-            title="Expiring Soon (30D)" 
-            value={summary.expiringIn30Days} 
-            icon={<Clock className="text-amber-600" size={18}/>}
-            subtitle={`${summary.expiringIn90Days} expiring within 90 days`}
-            periodType="Current"
-            tooltip="Licenses expiring within the next 30 days"
-          />
-          <StatCard 
-            title="Active & Perpetual" 
-            value={summary.activeCount + summary.perpetualCount} 
-            icon={<CheckCircle2 className="text-emerald-600" size={18}/>}
-            subtitle={`${summary.perpetualCount} perpetual licenses`}
-            periodType="Current"
-            tooltip="Licenses currently valid or provisioned with perpetual non-expiring terms"
-          />
+        <div className="bg-white border border-slate-200 rounded-xl px-4 py-2.5 shadow-2xs flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+          <div className="flex items-baseline gap-1.5">
+            <span className="font-black text-slate-900 text-base">{summary.totalLicenses}</span>
+            <span className="text-slate-600 font-medium">licenses</span>
+            <span className="text-xs text-slate-600">({summary.totalVendors} vendors · {summary.totalTypes} types)</span>
+          </div>
+          <span className="text-slate-300 hidden sm:inline">|</span>
+          <div className="flex items-baseline gap-1">
+            <span className="font-black text-emerald-700 text-base">{summary.activeCount + summary.perpetualCount}</span>
+            <span className="text-slate-600 font-medium">active/perpetual</span>
+          </div>
+          <span className="text-slate-300 hidden sm:inline">|</span>
+          <div className="flex items-baseline gap-1">
+            <span className="font-black text-amber-700 text-base">{summary.expiringIn30Days}</span>
+            <span className="text-slate-600 font-medium">expiring (30d)</span>
+          </div>
+          <span className="text-slate-300 hidden sm:inline">|</span>
+          <div className="flex items-baseline gap-1">
+            <span className="font-black text-rose-700 text-base">{summary.expiredCount}</span>
+            <span className="text-slate-600 font-medium">expired</span>
+          </div>
         </div>
       )}
 
@@ -314,7 +302,7 @@ export function LicenseReportTable({
         <div className="flex flex-col gap-4">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="relative flex-1 max-w-lg">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-600" />
               <Input
                 placeholder="Search by license name, vendor, type, notes, host assets..."
                 value={search}
@@ -361,7 +349,7 @@ export function LicenseReportTable({
 
           {/* Filter Pills */}
           <div className="flex flex-wrap items-center gap-3 pt-1 border-t border-slate-100">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-slate-400 uppercase tracking-wider">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-slate-600 uppercase tracking-wider">
               <Filter className="h-3.5 w-3.5" />
               Filters:
             </div>
@@ -375,7 +363,7 @@ export function LicenseReportTable({
                   setPage(1);
                 }}
               >
-                <SelectTrigger className="h-8 text-xs bg-slate-50 border-slate-200 focus-visible:ring-2 focus-visible:ring-indigo-500">
+                <SelectTrigger aria-label="Filter by expiry status" className="h-8 text-xs bg-slate-50 border-slate-200 focus-visible:ring-2 focus-visible:ring-indigo-500">
                   <SelectValue placeholder="Expiry Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -399,7 +387,7 @@ export function LicenseReportTable({
                   setPage(1);
                 }}
               >
-                <SelectTrigger className="h-8 text-xs bg-slate-50 border-slate-200 focus-visible:ring-2 focus-visible:ring-indigo-500">
+                <SelectTrigger aria-label="Filter by vendor" className="h-8 text-xs bg-slate-50 border-slate-200 focus-visible:ring-2 focus-visible:ring-indigo-500">
                   <SelectValue placeholder="Vendor" />
                 </SelectTrigger>
                 <SelectContent>
@@ -420,7 +408,7 @@ export function LicenseReportTable({
                   setPage(1);
                 }}
               >
-                <SelectTrigger className="h-8 text-xs bg-slate-50 border-slate-200 focus-visible:ring-2 focus-visible:ring-indigo-500">
+                <SelectTrigger aria-label="Filter by license type" className="h-8 text-xs bg-slate-50 border-slate-200 focus-visible:ring-2 focus-visible:ring-indigo-500">
                   <SelectValue placeholder="Type" />
                 </SelectTrigger>
                 <SelectContent>
@@ -482,7 +470,7 @@ export function LicenseReportTable({
                             {item.name}
                           </span>
                           {item.notes && (
-                            <span className="text-[10px] text-slate-400 truncate max-w-[240px]" title={item.notes}>
+                            <span className="text-[10px] text-slate-600 truncate max-w-[240px]" title={item.notes}>
                               {item.notes}
                             </span>
                           )}
@@ -493,7 +481,7 @@ export function LicenseReportTable({
                     {/* Vendor */}
                     <td className="px-5 py-3.5 whitespace-nowrap">
                       <Badge variant="outline" className="bg-slate-50 text-slate-700 border-slate-200 font-semibold text-[10px] gap-1 px-2 py-0.5">
-                        <Building2 className="h-3 w-3 text-slate-400" />
+                        <Building2 className="h-3 w-3 text-slate-600" />
                         {item.vendor}
                       </Badge>
                     </td>
@@ -509,11 +497,11 @@ export function LicenseReportTable({
                     <td className="px-5 py-3.5 whitespace-nowrap text-xs text-slate-700 font-medium">
                       {item.expiryDate ? (
                         <div className="flex items-center gap-1.5">
-                          <Calendar className="h-3.5 w-3.5 text-slate-400" />
+                          <Calendar className="h-3.5 w-3.5 text-slate-600" />
                           <span>{format(new Date(item.expiryDate), "MMM dd, yyyy")}</span>
                         </div>
                       ) : (
-                        <span className="text-slate-400 italic">Perpetual</span>
+                        <span className="text-slate-600 italic">Perpetual</span>
                       )}
                     </td>
 
@@ -529,7 +517,7 @@ export function LicenseReportTable({
                           {format(new Date(item.maintenanceExpiry), "MMM dd, yyyy")}
                         </span>
                       ) : (
-                        <span className="text-slate-400">N/A</span>
+                        <span className="text-slate-600">N/A</span>
                       )}
                     </td>
 
@@ -543,7 +531,7 @@ export function LicenseReportTable({
                           </Badge>
                         </div>
                       ) : (
-                        <span className="text-[11px] text-slate-400 italic">Unassigned</span>
+                        <span className="text-[11px] text-slate-600 italic">Unassigned</span>
                       )}
                     </td>
                   </tr>

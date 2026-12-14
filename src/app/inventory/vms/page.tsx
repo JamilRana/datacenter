@@ -1,83 +1,119 @@
 // src/app/inventory/vms/page.tsx
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { useSession } from "next-auth/react";
+import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { BarChart3, ChevronLeft, Download, Loader2, Server, Layers, AlertTriangle, RefreshCw } from "lucide-react";
+import { toast } from "sonner";
 import { getInventoryMetrics, InventoryMetrics } from "@/app/actions/inventory-actions";
+import { fetchAllVms, getVmInventorySummary, VmInventorySummary } from "@/app/actions/vm-actions";
+import { getUnifiedSystemInventory, UnifiedSystemRow } from "@/app/actions/vm-management-actions";
+import { UnifiedSystemInventoryTable } from "@/app/inventory/components/UnifiedSystemInventoryTable";
 import { VmListClient } from "@/app/inventory/components/VmListClient";
 import { CapacityDashboardClient } from "@/app/inventory/components/CapacityDashboardClient";
-import { BarChart3, ChevronLeft, Server, HardDrive, Activity, Zap } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { useSession } from "next-auth/react";
-import { fetchAllVms, getVmInventorySummary, VmInventorySummary } from "@/app/actions/vm-actions";
-import { useEffect, useState } from "react";
-import { SerializedVmInstance } from "@/types/vm";
 import { ManualVmModal } from "@/app/inventory/components/ManualVmModal";
-import Link from "next/link";
-import { exportToCsv } from "@/lib/export-utils";
-import { Download, Loader2 } from "lucide-react";
+import { AddNamespaceModal } from "@/app/inventory/components/AddNamespaceModal";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { toast } from "sonner";
-import { StatCard } from "@/components/analytics/StatCard";
-import { RecentActivity } from "@/components/analytics/RecentActivity";
-import { fetchVmAnalytics } from "@/app/actions/analytics-actions";
-import { useSearchParams } from "next/navigation";
-import { SystemFleetSummaryTable } from "@/app/inventory/components/SystemFleetSummaryTable";
-import { getSystemFleetSummaries, SystemFleetSummaryRow } from "@/app/actions/vm-management-actions";
+import { SerializedVmInstance } from "@/types/vm";
+import { exportToCsv } from "@/lib/export-utils";
+
+type ViewTab = "by-system" | "all-vms" | "capacity";
 
 export default function VmInventoryPage() {
   const { data: session, status } = useSession();
   const [metrics, setMetrics] = useState<InventoryMetrics | null>(null);
   const [summary, setSummary] = useState<VmInventorySummary | null>(null);
+  const [systems, setSystems] = useState<UnifiedSystemRow[]>([]);
   const [vms, setVms] = useState<SerializedVmInstance[]>([]);
   const [totalVms, setTotalVms] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [vmsLoading, setVmsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [isExporting, setIsExporting] = useState(false);
-  const [vmAnalytics, setVmAnalytics] = useState<Awaited<ReturnType<typeof fetchVmAnalytics>> | null>(null);
-  const [fleetSummaries, setFleetSummaries] = useState<SystemFleetSummaryRow[]>([]);
 
   const queryParams = useSearchParams();
   const page = queryParams.get("page") ? parseInt(queryParams.get("page")!, 10) : 1;
   const pageSize = queryParams.get("pageSize") ? parseInt(queryParams.get("pageSize")!, 10) : 20;
   const statusFilter = queryParams.get("status") || undefined;
   const searchParam = queryParams.get("search") || undefined;
+  const resourceParam = queryParams.get("resource");
+
+  const [activeTab, setActiveTab] = useState<ViewTab>(
+    resourceParam === "vms" ? "all-vms" : "by-system"
+  );
+  const [refreshTick, setRefreshTick] = useState(0);
 
   useEffect(() => {
+    if (resourceParam === "vms") {
+      setActiveTab("all-vms");
+    } else if (resourceParam === "k8s" || resourceParam === "all") {
+      setActiveTab("by-system");
+    }
+  }, [resourceParam]);
+
+  // Fetch system-wide summary, capacity, and unified system tree only on mount / explicit refresh
+  useEffect(() => {
     if (status === "loading" || !session?.user?.id) return;
-    
-    const fetchVmLists = async () => {
+
+    const fetchOverview = async () => {
       setLoading(true);
+      setLoadError(null);
       try {
-        const [metricsRes, vmsData, analytics, summaryRes, fleetsRes] = await Promise.all([
+        const [metricsRes, summaryRes, unifiedRes] = await Promise.all([
           getInventoryMetrics(),
-          fetchAllVms(page, pageSize, statusFilter, searchParam),
-          fetchVmAnalytics(),
           getVmInventorySummary(),
-          getSystemFleetSummaries()
+          getUnifiedSystemInventory(),
         ]);
         setMetrics(metricsRes);
-        setVms(vmsData.vms);
-        setTotalVms(vmsData.total);
-        setVmAnalytics(analytics);
         setSummary(summaryRes);
-        setFleetSummaries(fleetsRes);
+        setSystems(unifiedRes);
       } catch (error) {
-        console.error("Failed to fetch VM lists:", error);
+        console.error("Failed to fetch VM inventory overview:", error);
+        setLoadError(
+          error instanceof Error ? error.message : "Failed to load inventory data."
+        );
       } finally {
         setLoading(false);
         setIsInitialLoad(false);
       }
     };
-    
-    fetchVmLists();
-  }, [session?.user?.id, status, page, pageSize, statusFilter, searchParam]);
+
+    fetchOverview();
+  }, [session?.user?.id, status, refreshTick]);
+
+  // Fetch flat VM list independently when pagination/search/filter changes
+  useEffect(() => {
+    if (status === "loading" || !session?.user?.id) return;
+
+    const fetchFlatVms = async () => {
+      setVmsLoading(true);
+      try {
+        const vmsData = await fetchAllVms(page, pageSize, statusFilter, searchParam);
+        setVms(vmsData.vms);
+        setTotalVms(vmsData.total);
+      } catch (error) {
+        console.error("Failed to fetch flat VM list:", error);
+        setLoadError((prev) => prev || "Failed to load VM instances.");
+      } finally {
+        setVmsLoading(false);
+      }
+    };
+
+    fetchFlatVms();
+  }, [session?.user?.id, status, page, pageSize, statusFilter, searchParam, refreshTick]);
+
+  const handleRefresh = () => setRefreshTick((t) => t + 1);
 
   if (status === "loading" || (loading && isInitialLoad)) {
     return (
-      <div className="p-6 md:p-10 max-w-6xl mx-auto">
-        <div className="animate-pulse space-y-6">
+      <div className="p-6 md:p-8 max-w-[1440px] mx-auto">
+        <div className="animate-pulse space-y-4">
           <div className="h-8 bg-slate-200 rounded w-64"></div>
-          <div className="h-64 bg-slate-200 rounded-xl"></div>
+          <div className="h-12 bg-slate-200 rounded-xl"></div>
           <div className="h-96 bg-slate-200 rounded-xl"></div>
         </div>
       </div>
@@ -87,10 +123,12 @@ export default function VmInventoryPage() {
   if (!session) return null;
 
   const userRoles = session.user.roles || [];
-  const isManagement = userRoles.some(r => 
-    ["ADMIN", "DC_OPS", "APPROVER_L1", "APPROVER_L2", "APPROVER_L3", "APPROVER_L4"].includes(r.toUpperCase())
+  const isManagement = userRoles.some((r) =>
+    ["ADMIN", "DC_OPS", "APPROVER_L1", "APPROVER_L2", "APPROVER_L3", "APPROVER_L4"].includes(
+      r.toUpperCase()
+    )
   );
-  const canAddManually = userRoles.some(r => 
+  const canAddManually = userRoles.some((r) =>
     ["ADMIN", "DC_OPS"].includes(r.toUpperCase())
   );
 
@@ -99,9 +137,9 @@ export default function VmInventoryPage() {
       setIsExporting(true);
       toast.info("Preparing export for all matching VMs...");
       const fullData = await fetchAllVms(1, 0, statusFilter, searchParam, true);
-      const exportData = fullData.vms.map(vm => ({
+      const exportData = fullData.vms.map((vm) => ({
         Hostname: vm.hostname || "",
-        System: vm.systemName || vm.request?.systemName || "Standalone / Unassigned",
+        System: vm.systemName || vm.request?.systemName || "Unassigned",
         IP_Address: vm.ipAddress || "",
         Public_IP: vm.publicIpAddress || "",
         Status: vm.status,
@@ -113,9 +151,14 @@ export default function VmInventoryPage() {
         OS: vm.currentSpec?.osName || "",
         OS_Version: vm.currentSpec?.osVersion || "",
         Subdomain: vm.subdomain || "",
-        Provisioned_At: vm.provisionedAt ? new Date(vm.provisionedAt).toLocaleDateString() : "",
+        Provisioned_At: vm.provisionedAt
+          ? new Date(vm.provisionedAt).toLocaleDateString()
+          : "",
       }));
-      exportToCsv(`vm-instances-${new Date().toISOString().split('T')[0]}.csv`, exportData);
+      exportToCsv(
+        `vm-instances-${new Date().toISOString().split("T")[0]}.csv`,
+        exportData
+      );
       toast.success(`Exported ${exportData.length} VMs successfully.`);
     } catch (err) {
       console.error("Export error:", err);
@@ -125,205 +168,230 @@ export default function VmInventoryPage() {
     }
   };
 
+  const activeCount = summary?.activeVms ?? vms.filter((v) => v.status === "ACTIVE").length;
+  const suspendedCount = summary?.suspendedVms ?? 0;
+  const retiredCount = summary?.retiredVms ?? 0;
+  const allocatedCpu = metrics?.allocated.cpu ?? summary?.totalVcpu ?? 0;
+  const allocatedRam = metrics?.allocated.ram ?? summary?.totalRamGb ?? 0;
+
+  const cpuRatio =
+    metrics && metrics.physical.cpu > 0 ? metrics.allocated.cpu / metrics.physical.cpu : null;
+  const ramPct =
+    metrics && metrics.physical.ram > 0
+      ? Math.round((metrics.allocated.ram / metrics.physical.ram) * 100)
+      : null;
+  const sanPct =
+    metrics && metrics.physical.storage > 0
+      ? Math.round((metrics.allocated.storage / metrics.physical.storage) * 100)
+      : null;
+
   return (
-    <div className="p-6 md:p-10 max-w-6xl mx-auto space-y-6">
+    <div className="p-6 md:p-8 max-w-[1440px] mx-auto space-y-4">
       {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 text-sm text-slate-500">
-        <Link href="/inventory" className="hover:text-indigo-600 flex items-center gap-1">
+      <nav className="flex items-center gap-2 text-sm text-slate-600">
+        <Link href="/inventory" className="hover:text-indigo-700 flex items-center gap-1">
           <ChevronLeft className="h-4 w-4" />
-          Inventory Hub 
+          Inventory Hub
         </Link>
         <span>/</span>
         <span className="text-slate-900 font-medium">VM Instances</span>
       </nav>
 
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">VM Instances</h1>
-          <p className="text-slate-500 mt-1">
-            {!isManagement 
-              ? "Virtual machines provisioned under your ownership."
-              : "All provisioned virtual instances across the cluster."}
+          <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-slate-900">
+            VM Instances
+          </h1>
+          <p className="text-sm text-slate-600">
+            {!isManagement
+              ? "Virtual machines and namespaces provisioned under your ownership."
+              : "Unified systems, virtual machines, and Kubernetes namespaces."}
           </p>
         </div>
-        <div className="flex gap-2">
-          <Button variant="outline" disabled={isExporting} onClick={handleExport} className="gap-2">
-            {isExporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} Export
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="outline"
+            disabled={isExporting}
+            onClick={handleExport}
+            className="gap-2"
+          >
+            {isExporting ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Download className="h-4 w-4" />
+            )}
+            Export
           </Button>
           {canAddManually && (
-            <ManualVmModal actorId={session.user.id} />
+            <>
+              <AddNamespaceModal onCreated={handleRefresh} />
+              <ManualVmModal actorId={session.user.id} />
+            </>
           )}
         </div>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <StatsCard 
-          title="Active VMs" 
-          value={summary ? summary.activeVms : vms.filter(v => v.status === "ACTIVE").length}
-          icon={Server}
-          color="indigo"
-        />
-        <StatsCard 
-          title="Total vCPU" 
-          value={summary ? summary.totalVcpu : vms.reduce((acc, v) => acc + (v.currentSpec?.vcpu || 0), 0)}
-          icon={BarChart3}
-          color="blue"
-          suffix=" cores"
-        />
-        <StatsCard 
-          title="Total RAM" 
-          value={summary ? summary.totalRamGb : vms.reduce((acc, v) => acc + (v.currentSpec?.ramGb || 0), 0)}
-          icon={Server}
-          color="emerald"
-          suffix=" GB"
-        />
-        <StatsCard 
-          title="Retired" 
-          value={summary ? summary.retiredVms : vms.filter(v => v.status === "RETIRED").length}
-          icon={Server}
-          color="slate"
-        />
+      {/* Compact Single-Line KPI Strip */}
+      <div className="bg-white border border-slate-200 rounded-xl px-4 py-2.5 shadow-2xs flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+        <div className="flex items-baseline gap-1.5">
+          <span className="font-black text-slate-900 text-base">{activeCount.toLocaleString()}</span>
+          <span className="text-slate-600 font-medium">active</span>
+          {(suspendedCount > 0 || retiredCount > 0) && (
+            <span className="text-xs text-slate-600">
+              ({suspendedCount} susp · {retiredCount} ret)
+            </span>
+          )}
+        </div>
+        <span className="text-slate-300 hidden sm:inline">|</span>
+        <div className="flex items-baseline gap-1">
+          <span className="font-black text-slate-900 text-base">{allocatedCpu.toLocaleString()}</span>
+          <span className="text-slate-600 font-medium">vCPU</span>
+        </div>
+        <span className="text-slate-300 hidden sm:inline">|</span>
+        <div className="flex items-baseline gap-1">
+          <span className="font-black text-slate-900 text-base">{allocatedRam.toLocaleString()}</span>
+          <span className="text-slate-600 font-medium">GB RAM</span>
+        </div>
+        {cpuRatio !== null && (
+          <>
+            <span className="text-slate-300 hidden sm:inline">|</span>
+            <div className="flex items-baseline gap-1">
+              <span className="text-slate-600 font-medium">CPU</span>
+              <span className={`font-black text-base ${cpuRatio > 1.5 ? "text-amber-700" : "text-slate-900"}`}>
+                {cpuRatio > 1 ? `${cpuRatio.toFixed(1)}:1` : `${Math.round(cpuRatio * 100)}%`}
+              </span>
+            </div>
+          </>
+        )}
+        {ramPct !== null && (
+          <>
+            <span className="text-slate-300 hidden sm:inline">|</span>
+            <div className="flex items-baseline gap-1">
+              <span className="text-slate-600 font-medium">RAM</span>
+              <span className="font-black text-slate-900 text-base">{ramPct}%</span>
+            </div>
+          </>
+        )}
+        {sanPct !== null && (
+          <>
+            <span className="text-slate-300 hidden sm:inline">|</span>
+            <div className="flex items-baseline gap-1">
+              <span className="text-slate-600 font-medium">SAN</span>
+              <span className="font-black text-slate-900 text-base">{sanPct}%</span>
+            </div>
+          </>
+        )}
       </div>
 
-      {/* Analytics Dashboard - Only for Admin/DCOPS */}
-      {vmAnalytics && (
-        <div className="space-y-6">
-          {/* Analytics Summary Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <StatCard
-              title="Total VMs"
-              value={vmAnalytics.summary.total}
-              icon={Server}
-              description="All VM instances"
-            />
-            <StatCard
-              title="Active"
-              value={vmAnalytics.summary.active}
-              icon={Activity}
-              description="Running VMs"
-            />
-            <StatCard
-              title="Suspended"
-              value={vmAnalytics.summary.suspended}
-              icon={Zap}
-              description="Suspended VMs"
-            />
-            <StatCard
-              title="Retired"
-              value={vmAnalytics.summary.retired}
-              icon={HardDrive}
-              description="Decommissioned VMs"
-            />
+      {/* View Switcher: By system | All VMs | Capacity */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-2">
+        <button
+          type="button"
+          onClick={() => setActiveTab("by-system")}
+          className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-all ${
+            activeTab === "by-system"
+              ? "bg-slate-900 text-white shadow-xs"
+              : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50"
+          }`}
+        >
+          <Layers className="h-3.5 w-3.5" />
+          By system ({systems.length})
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab("all-vms")}
+          className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-all ${
+            activeTab === "all-vms"
+              ? "bg-slate-900 text-white shadow-xs"
+              : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50"
+          }`}
+        >
+          <Server className="h-3.5 w-3.5" />
+          All VMs ({totalVms})
+        </button>
+
+        {metrics && (
+          <button
+            type="button"
+            onClick={() => setActiveTab("capacity")}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-all ${
+              activeTab === "capacity"
+                ? "bg-slate-900 text-white shadow-xs"
+                : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50"
+            }`}
+          >
+            <BarChart3 className="h-3.5 w-3.5" />
+            Capacity
+          </button>
+        )}
+      </div>
+
+      {/* Active View */}
+      {loadError && (
+        <div className="bg-red-50 border border-red-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 text-sm text-red-800">
+          <div className="flex items-center gap-2 font-medium">
+            <AlertTriangle className="h-4 w-4 text-red-700 shrink-0" />
+            <span>{loadError}</span>
           </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleRefresh}
+            className="gap-1.5 border-red-300 bg-white text-red-800 hover:bg-red-50"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            Retry
+          </Button>
         </div>
       )}
 
-      {/* Two-Column Layout: Recent VM Activity and Resource Capacity Overview */}
-      {(metrics || vmAnalytics) && (
-        <div className={`grid grid-cols-1 ${metrics && vmAnalytics ? "lg:grid-cols-2" : ""} gap-6 items-stretch`}>
-          {/* Recent VM Activity */}
-          {vmAnalytics && (
-            <RecentActivity
-              title="Recent VM Activity"
-              description="Latest provisioning and state changes"
-              headerClassName="bg-slate-50 border-b"
-              icon={Activity}
-              maxItems={5}
-              headerAction={
-                isManagement ? (
-                  <Button asChild variant="ghost" size="sm" className="h-7 text-xs text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50">
-                    <Link href="/admin/audit-logs">View All</Link>
-                  </Button>
-                ) : undefined
-              }
-              className="border-slate-200 shadow-sm flex flex-col h-full"
-              activities={(vmAnalytics.recentActivity || []).map(a => ({
-                id: a.id,
-                action: a.action,
-                entityType: a.entityType,
-                entityId: a.entityId,
-                actorName: a.actorName,
-                details: a.details,
-                createdAt: a.createdAt,
-              }))}
+      {!loadError && activeTab === "by-system" && (
+        <UnifiedSystemInventoryTable
+          systems={systems}
+          canManage={canAddManually}
+          onRefresh={handleRefresh}
+          initialTypeFilter={resourceParam === "k8s" ? "K8S" : "ALL"}
+        />
+      )}
+
+      {activeTab === "all-vms" && (
+        <Card className="border-slate-200 shadow-sm overflow-hidden">
+          <CardContent className="p-0">
+            <VmListClient
+              initialVms={vms}
+              canEdit={canAddManually}
+              total={totalVms}
+              currentPage={page}
+              pageSize={pageSize}
+              isLoading={vmsLoading}
             />
-          )}
-
-          {/* Resource Capacity Overview */}
-          {metrics && (
-            <Card className="border-slate-200 shadow-sm flex flex-col h-full">
-              <CardHeader className="bg-slate-50 border-b">
-                <div className="flex items-center gap-2">
-                  <BarChart3 className="h-5 w-5 text-indigo-600" />
-                  <div>
-                    <CardTitle className="text-base font-semibold text-slate-900">Resource Capacity Overview</CardTitle>
-                    <CardDescription>Physical vs virtual resource utilization</CardDescription>
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent className="pt-6 flex-1 flex flex-col justify-between">
-                <CapacityDashboardClient metrics={metrics} />
-              </CardContent>
-            </Card>
-          )}
-        </div>
+          </CardContent>
+        </Card>
       )}
 
-      {/* System & Project Fleets Summary Table */}
-      <SystemFleetSummaryTable fleets={fleetSummaries} />
-
-      <Card className="border-slate-200 shadow-sm overflow-hidden">
-        <CardContent className="p-0">
-          <VmListClient 
-            initialVms={vms} 
-            canEdit={isManagement} 
-            total={totalVms}
-            currentPage={page}
-            pageSize={pageSize}
-            isLoading={loading}
-          />
-        </CardContent>
-      </Card>
+      {activeTab === "capacity" && metrics && (
+        <Card className="border-slate-200 shadow-sm">
+          <CardHeader className="bg-slate-50 border-b">
+            <div className="flex items-center gap-2">
+              <BarChart3 className="h-5 w-5 text-indigo-700" />
+              <div>
+                <CardTitle className="text-base font-semibold text-slate-900">
+                  Resource Capacity Overview
+                </CardTitle>
+                <CardDescription className="text-slate-600">
+                  Physical vs virtual resource utilization (active VMs)
+                </CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="pt-6">
+            <CapacityDashboardClient metrics={metrics} />
+          </CardContent>
+        </Card>
+      )}
     </div>
-  );
-}
-
-function StatsCard({ 
-  title, 
-  value, 
-  icon: Icon, 
-  color,
-  suffix = ""
-}: { 
-  title: string;
-  value: number;
-  icon: React.ComponentType<{ className?: string }>;
-  color: string;
-  suffix?: string;
-}) {
-  const colors: Record<string, string> = {
-    indigo: "bg-indigo-50 text-indigo-600",
-    blue: "bg-blue-50 text-blue-600",
-    emerald: "bg-emerald-50 text-emerald-600",
-    slate: "bg-slate-100 text-slate-600",
-  };
-
-  return (
-    <Card className="border-slate-200">
-      <CardContent className="pt-6">
-        <div className="flex items-center gap-4">
-          <div className={`p-2.5 rounded-xl ${colors[color]}`}>
-            <Icon className="h-5 w-5" />
-          </div>
-          <div>
-            <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">{title}</p>
-            <p className="text-2xl font-bold text-slate-900">
-              {value.toLocaleString()}{suffix}
-            </p>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
   );
 }

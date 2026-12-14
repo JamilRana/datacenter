@@ -30,7 +30,14 @@ export async function proxy(request: NextRequest) {
     });
   }
 
-  const isAuthenticated = Boolean(token && (token.id || token.sub || token.email));
+  const IDLE_TIMEOUT_SECONDS = 10 * 60; // Must match authOptions.ts
+  const now = Math.floor(Date.now() / 1000);
+  const isIdleExpired = Boolean(
+    token?.lastActivity && now - Number(token.lastActivity) > IDLE_TIMEOUT_SECONDS
+  );
+  const isAuthenticated = Boolean(
+    token && !isIdleExpired && (token.id || token.sub || token.email)
+  );
 
   // 2a. Strict Rate Limiting for Auth routes (brute-force attack defense: 5 attempts/min)
   if (pathname.startsWith("/api/auth/callback") || pathname.startsWith("/api/auth/signin")) {
@@ -93,7 +100,14 @@ export async function proxy(request: NextRequest) {
   // If unauthenticated or token expired, and not accessing /auth, redirect to /auth
   // Excluding static files and api routes for general auth redirect
   if (!isAuthenticated && !pathname.startsWith("/auth") && !pathname.startsWith("/api") && !pathname.startsWith("/_next") && !isStaticFile) {
-    return NextResponse.redirect(new URL("/auth", request.url));
+    const loginUrl = new URL(isIdleExpired ? "/auth?error=SessionExpired" : "/auth", request.url);
+    const response = NextResponse.redirect(loginUrl);
+    if (token) {
+      response.cookies.delete("__sess");
+      response.cookies.delete("__Secure-__sess");
+      response.cookies.delete("next-auth.session-token");
+    }
+    return response;
   }
 
   return NextResponse.next();

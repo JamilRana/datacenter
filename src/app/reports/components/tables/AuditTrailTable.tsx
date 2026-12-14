@@ -115,7 +115,7 @@ export function AuditTrailTable({ dateRange }: { dateRange?: { from: Date; to: D
           {loading ? (
             <div className="flex flex-col items-center justify-center p-20 gap-3">
               <Loader2 className="h-10 w-10 animate-spin text-indigo-600" />
-              <p className="text-slate-400 font-bold uppercase text-[10px]">Retrieving secure logs...</p>
+              <p className="text-slate-600 font-bold uppercase text-[10px]">Retrieving secure logs...</p>
             </div>
           ) : data.length === 0 ? (
             <div className="flex flex-col items-center justify-center p-20 opacity-40">
@@ -154,12 +154,12 @@ export function AuditTrailTable({ dateRange }: { dateRange?: { from: Date; to: D
                       </Badge>
                     </TableCell>
                     <TableCell className="text-slate-500 font-medium">{log.entityType}</TableCell>
-                    <TableCell className="text-slate-400 font-mono text-[11px]">{log.entityId.slice(0, 12)}...</TableCell>
+                    <TableCell className="text-slate-600 font-mono text-[11px]">{log.entityId.slice(0, 12)}...</TableCell>
                     <TableCell className="text-center">
                       <Button 
                         size="sm" 
                         variant="ghost" 
-                        className="h-8 w-8 p-0 text-slate-400 hover:text-indigo-600"
+                        className="h-8 w-8 p-0 text-slate-600 hover:text-indigo-600"
                         onClick={() => setSelectedLog(log)}
                       >
                         <Eye size={16} />
@@ -196,11 +196,11 @@ export function AuditTrailTable({ dateRange }: { dateRange?: { from: Date; to: D
             <div className="space-y-6">
               <div className="grid grid-cols-2 gap-4">
                 <div className="bg-slate-50 p-3 rounded-lg border border-slate-100">
-                  <p className="text-[10px] uppercase font-bold text-slate-400 mb-1">Triggered At</p>
+                  <p className="text-[10px] uppercase font-bold text-slate-600 mb-1">Triggered At</p>
                   <p className="text-sm font-medium">{format(new Date(selectedLog.timestamp), "yyyy-MM-dd HH:mm:ss")}</p>
                 </div>
                 <div className="bg-slate-50 p-3 rounded-lg border border-slate-100">
-                  <p className="text-[10px] uppercase font-bold text-slate-400 mb-1">Entity Impacted</p>
+                  <p className="text-[10px] uppercase font-bold text-slate-600 mb-1">Entity Impacted</p>
                   <p className="text-sm font-medium">{selectedLog.entityType}: {selectedLog.entityId}</p>
                 </div>
               </div>

@@ -59,6 +59,8 @@ export function Pagination({ currentPage, totalPages, onPageChange, showSinglePa
   return (
     <div className="flex items-center justify-center gap-1">
       <button
+        type="button"
+        aria-label="Previous page"
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage <= 1}
         className="p-2 rounded-lg border border-slate-200 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -87,6 +89,8 @@ export function Pagination({ currentPage, totalPages, onPageChange, showSinglePa
       </div>
 
       <button
+        type="button"
+        aria-label="Next page"
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage >= totalPages}
         className="p-2 rounded-lg border border-slate-200 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"

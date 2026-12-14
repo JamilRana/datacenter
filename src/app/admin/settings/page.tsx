@@ -395,8 +395,10 @@ export default function AdminSettingsPage({ searchParams }: { searchParams: Prom
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Use SSL/TLS</Label>
+                  <Label htmlFor="smtp-secure">Use SSL/TLS</Label>
                   <select 
+                    id="smtp-secure"
+                    aria-label="Use SSL/TLS"
                     className="w-full h-10 px-3 rounded-md border border-slate-200 bg-background"
                     value={smtpSecure}
                     onChange={(e) => setSmtpSecure(e.target.value)}
