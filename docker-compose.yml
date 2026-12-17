@@ -10,7 +10,6 @@ services:
     environment:
       - NODE_ENV=production
       - NODE_PATH=/usr/local/lib/node_modules
-      - REDIS_URL=redis://redis-master:6379
     env_file:
       - .env.production
     depends_on:
@@ -26,16 +25,14 @@ services:
     image: postgres:16-alpine
     container_name: pg-db
     restart: always
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
-      POSTGRES_DB: ${POSTGRES_DB:-datacenter}
+    env_file:
+      - .env.production
     volumes:
       - pg-data:/var/lib/postgresql/data
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -44,13 +41,15 @@ services:
     image: redis:7-alpine
     container_name: redis-master
     restart: always
-    command: redis-server --appendonly yes
+    env_file:
+      - .env.production
+    command: sh -c "redis-server --appendonly yes --requirepass $${REDIS_PASSWORD}"
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - redis-master-data:/data
     healthcheck:
-      test: ["CMD-SHELL", "redis-cli ping | grep PONG"]
+      test: ["CMD-SHELL", "redis-cli -a $$REDIS_PASSWORD ping | grep PONG"]
       interval: 5s
       timeout: 3s
       retries: 5
@@ -59,7 +58,9 @@ services:
     image: redis:7-alpine
     container_name: redis-replica-1
     restart: always
-    command: redis-server --replicaof redis-master 6379 --appendonly yes
+    env_file:
+      - .env.production
+    command: sh -c "redis-server --replicaof redis-master 6379 --appendonly yes --masterauth $${REDIS_PASSWORD} --requirepass $${REDIS_PASSWORD}"
     depends_on:
       redis-master:
         condition: service_healthy
@@ -70,7 +71,9 @@ services:
     image: redis:7-alpine
     container_name: redis-replica-2
     restart: always
-    command: redis-server --replicaof redis-master 6379 --appendonly yes
+    env_file:
+      - .env.production
+    command: sh -c "redis-server --replicaof redis-master 6379 --appendonly yes --masterauth $${REDIS_PASSWORD} --requirepass $${REDIS_PASSWORD}"
     depends_on:
       redis-master:
         condition: service_healthy
@@ -82,14 +85,13 @@ services:
     container_name: minio-server
     restart: always
     command: server /data --console-address ":9001"
-    environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    env_file:
+      - .env.production
     volumes:
       - minio-data:/data
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:9000/minio/health/live || exit 1"]
       interval: 10s
